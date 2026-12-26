@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MySbahn · Prototipo interactivo</title>
+<style>
+:root{
+  --bg:#f2f2f2;--panel:#fff;--text:#1a1a1a;--muted:#4d4d4d;--border:#666;--soft:#d6d6d6;
+  --accent:#0b57b8;--on-accent:#fff;--ok:#00693a;--bad:#b3122d;--warn:#8a5a00;
+  --pbg:#fff;--pcard:#f2f2f2;--map:#dfe6ee;--mapline:#33404f;
+}
+[data-theme="dark"]{
+  --bg:#111;--panel:#1c1c1c;--text:#f5f5f5;--muted:#c2c2c2;--border:#9a9a9a;--soft:#3a3a3a;
+  --accent:#7db8ff;--on-accent:#06223f;--ok:#5dd392;--bad:#ff8c9f;--warn:#f5c451;
+  --pbg:#161616;--pcard:#262626;--map:#1d2733;--mapline:#c3d0de;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;min-height:36px}
+button:hover{background:var(--soft)}
+button.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:700;border-width:2px}
+input[type=text],input[type=number],input[type=time],input[type=datetime-local],select{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:5px 8px;min-height:34px;width:100%}
+input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:var(--accent);flex:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:0 0 8px}h3{font-size:16px;margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+header.top{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--border);background:var(--panel)}
+header.top h1{flex:1}
+.layout{display:grid;grid-template-columns:minmax(380px,420px) minmax(0,1fr);gap:20px;padding:20px;max-width:1280px;margin:0 auto}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.stage{display:flex;flex-direction:column;align-items:center;gap:10px;position:sticky;top:8px;align-self:start}
+@media(max-width:900px){.stage{position:static}}
+.stagebar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+
+/* ---------- Móvil ---------- */
+.phone{width:376px;height:780px;border:10px solid #0a0a0a;border-radius:44px;overflow:hidden;position:relative;display:flex;flex-direction:column;background:var(--pbg);color:var(--text);font-size:14px;line-height:1.4}
+.sb{height:30px;flex:none;display:flex;align-items:center;gap:8px;padding:0 18px;font-size:12px;font-weight:700;background:#0a0a0a;color:#fff}
+.sb .t{flex:none}.sb .net{margin-left:auto;font-weight:400}
+.chip{display:inline-flex;align-items:center;gap:5px;background:#2a2a2a;border:1px solid #777;border-radius:12px;padding:0 8px;height:20px;font-weight:700;margin-left:auto;white-space:nowrap}
+.chip+.net{margin-left:0}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.nav{height:22px;flex:none;background:#0a0a0a;display:flex;justify-content:center;align-items:center}
+.nav i{width:110px;height:4px;border-radius:2px;background:#aaa}
+.screen{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.badge{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:50%;font-size:12px;font-weight:700;flex:none;padding:0 4px;border:1px solid rgba(255,255,255,.6)}
+
+/* Tema del móvil (independiente del de la página; «Sistema» sigue al de la página) */
+.phone{--btn:#e1e4e9;--btnb:#5f6670}
+[data-theme="dark"] .phone{--btn:#3c4048;--btnb:#a7adb8}
+.phone[data-pt="light"]{--panel:#fff;--text:#1a1a1a;--muted:#4d4d4d;--border:#666;--soft:#d6d6d6;--accent:#0b57b8;--on-accent:#fff;--ok:#00693a;--bad:#b3122d;--warn:#8a5a00;--pbg:#fff;--pcard:#f2f2f2;--map:#dfe6ee;--mapline:#33404f;--btn:#e1e4e9;--btnb:#5f6670}
+.phone[data-pt="dark"]{--panel:#1c1c1c;--text:#f5f5f5;--muted:#c2c2c2;--border:#9a9a9a;--soft:#3a3a3a;--accent:#7db8ff;--on-accent:#06223f;--ok:#5dd392;--bad:#ff8c9f;--warn:#f5c451;--pbg:#161616;--pcard:#262626;--map:#1d2733;--mapline:#c3d0de;--btn:#3c4048;--btnb:#a7adb8}
+.phone{--qbtn:#eceef1;--qbtnb:#7b828c}
+[data-theme="dark"] .phone{--qbtn:#25282d;--qbtnb:#6b717b}
+.phone[data-pt="light"]{--qbtn:#eceef1;--qbtnb:#7b828c}
+.phone[data-pt="dark"]{--qbtn:#25282d;--qbtnb:#6b717b}
+/* Botones grises con borde visible; las reglas posteriores (píldora, avisos, panel) ganan por orden */
+.phone :where(button){background:var(--btn);border:1.5px solid var(--btnb);border-radius:12px;min-height:40px;color:var(--text)}
+.phone button[aria-pressed="true"]{border-color:var(--accent)}
+.phone :where(button):hover{filter:brightness(1.18)}
+.phone button:disabled{opacity:.45;cursor:not-allowed}
+.phone input[type=text],.phone input[type=number],.phone input[type=time]{background:var(--pcard);border-color:var(--btnb)}
+/* Barra de desplazamiento fina que solo se ve al desplazar */
+.phone *{scrollbar-width:thin;scrollbar-color:transparent transparent}
+.phone .sc{scrollbar-color:rgba(168,174,184,.85) transparent}
+
+/* Bloqueo */
+.lock{flex:1;background:linear-gradient(160deg,#243b6b,#0b0f1c);color:#fff;display:flex;flex-direction:column;align-items:center;padding:60px 16px 20px;position:relative}
+.clock{font-size:70px;font-weight:200;line-height:1.1}.date{opacity:.9}
+.lockmsg{margin-top:auto;color:#d0d4dc;text-align:center;font-size:13px}
+.pill{margin-top:auto;margin-bottom:56px;display:flex;align-items:center;gap:10px;max-width:100%;background:#111;border:1px solid #888;color:#fff;border-radius:30px;padding:10px 18px;text-align:left;min-height:52px}
+.pill:hover{background:#1c1c1c}
+.ptxt{display:flex;flex-direction:column;min-width:0}.ptxt b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ptxt span{font-size:12px;color:#b8b8b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Panel */
+.shade{flex:1;background:#101418;color:#fff;padding:18px 12px;overflow:auto}
+.qs{display:flex;justify-content:space-between;align-items:baseline;font-size:26px;margin-bottom:14px}.qs span{font-size:13px;color:#c9ced6}
+.ncard{background:#2b2f36;border:1px solid #6d7480;border-radius:22px;padding:12px 14px}
+.nh{display:flex;align-items:center;gap:8px;font-size:12px;color:#d0d4dc}.nh .napp{flex:1}
+.nh button{background:transparent;border-color:#8a909b;min-height:30px;color:#fff;padding:2px 10px}
+.nt{font-size:17px;font-weight:700;margin-top:6px}.nn{color:#c9ced6;font-size:14px}
+.nd{font:13px/1.55 inherit;white-space:pre-wrap;margin:8px 0 0;padding-top:8px;border-top:1px solid #5a606b;color:#eceff3;font-family:inherit}
+.na{display:flex;gap:8px;margin-top:10px}.na button{background:#3a3f47;border-color:#9aa1ad;color:#fff;flex:1}
+
+/* App */
+.app{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--pbg)}
+.apptop{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--soft)}
+.apptop h2{flex:1;margin:0;font-size:18px}.apptop button{padding:4px 10px;font-size:13px;min-height:32px}.apptop .ib{width:36px;padding:0;font-size:18px;line-height:1}.rtitle{font-size:22px;margin:4px 0 6px}
+.hm{flex:1;min-height:0;position:relative;overflow:hidden}
+.mapbox{position:absolute;inset:0;background:var(--map)}
+.mapbox svg{width:100%;height:100%;display:block}
+.mapnote{position:absolute;left:6px;top:6px;right:6px;font-size:11px;background:var(--pbg);border:1px solid var(--border);border-radius:8px;padding:2px 8px}
+/* Hoja de avisos: cabecera, mitad y completa */
+.sheet{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--pcard);border:1.5px solid var(--border);border-radius:22px 22px 0 0;box-shadow:0 -4px 14px rgba(0,0,0,.35);transition:transform .22s ease-out}
+.sheet[data-st=peek]{transform:translateY(calc(100% - var(--peek,104px)))}
+.sheet[data-st=full]{transform:none}
+.sh-head{flex:none;padding:6px 12px 8px;touch-action:none;cursor:grab}
+.handle{display:block;margin:0 auto 4px;width:64px;min-height:22px;padding:0;border:0;background:transparent}
+.handle i{display:block;margin:0 auto;width:44px;height:5px;border-radius:3px;background:var(--muted)}
+.alerts{flex:1;min-height:0;overflow:auto;padding:0 12px 96px}
+.ah{display:flex;align-items:center;gap:6px}.ah h3{flex:1;font-size:18px}.ah button{padding:2px 10px;min-height:36px;font-size:13px}
+.fbar{position:absolute;left:10px;right:10px;bottom:10px;z-index:6;display:flex;gap:8px;padding:8px;background:var(--pbg);border:1.5px solid var(--border);border-radius:26px;box-shadow:0 4px 14px rgba(0,0,0,.4);transform:translateY(140%);opacity:0;visibility:hidden;transition:transform .18s ease-out,opacity .18s,visibility 0s .18s}
+.fbar.on{transform:none;opacity:1;visibility:visible;transition:transform .18s ease-out,opacity .18s}
+.fbar button{flex:1;min-height:44px;font-size:13px;padding:2px 8px}
+.sw{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+.stat{font-size:12px;color:var(--muted)}
+.al{border:1px solid var(--border);border-radius:12px;margin-top:8px;overflow:hidden}
+.alh{display:block;width:100%;text-align:left;border:0;border-radius:0;background:var(--pcard);padding:8px 10px;min-height:0}
+.alr{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:2px}.lc{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:14px;padding:0 8px;font-size:13px;font-weight:700;border:1.5px solid rgba(255,255,255,.65)}
+.phone[data-pt=light] .lc{border-color:rgba(0,0,0,.55)}
+.alk{font-size:11px;font-weight:700;letter-spacing:.02em}.alt{display:block;font-weight:700;font-size:14px}.alw{font-size:12px;color:var(--muted)}
+.ald{padding:6px 10px 10px;font-size:13px}.ald a{display:inline-block;margin-top:6px;color:var(--accent);font-weight:700;text-decoration:underline}
+.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rbody{flex:1;overflow:auto;padding:8px 14px 20px}
+.route{border:1px solid var(--border);border-radius:16px;padding:10px 14px;margin-top:12px}
+.rh{display:flex;align-items:center;gap:8px}.rh h3{flex:1;font-size:19px}
+.rsum{font-size:13px;margin:4px 0 8px}.rrow{display:flex;gap:8px}.rrow button{flex:1}
+.sec{margin-top:14px}.sec>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px;font-size:16px;font-weight:700;background:var(--qbtn);border:1.5px solid var(--qbtnb);border-radius:12px}
+.sec>summary::-webkit-details-marker{display:none}.sec>summary::before{content:'▸'}.sec[open]>summary::before{content:'▾'}
+.cond{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px}
+.nextal{font-size:13px;color:var(--muted)}
+.fullw{width:100%;margin-top:12px}
+
+/* Diálogos y avisos del móvil */
+.dlg{position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}
+.dbox{background:var(--pbg);color:var(--text);border:1px solid var(--border);border-radius:20px;padding:16px;max-height:100%;width:100%;display:flex;flex-direction:column}
+.dbody{overflow:auto;margin:8px 0}.dbody label{display:block;font-size:13px;margin-top:8px}
+.dbody p{margin:4px 0}
+.dbtns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.dbtns.stack{flex-direction:column}.dbtns.stack button{width:100%;text-align:left}
+.rowb{display:flex;gap:6px;margin-top:6px}.rowb>*{flex:1}
+.rowb .oneline{white-space:nowrap;font-size:13px;padding:2px 6px;min-height:40px}
+.days{display:flex;gap:3px;margin-top:8px}.days button{flex:1;padding:4px 0;min-height:34px;font-size:13px}
+.toast{position:absolute;left:12px;right:12px;bottom:14px;background:#262626;color:#fff;border:1px solid #aaa;border-radius:12px;padding:8px 12px;font-size:13px;z-index:40;display:none}
+.toast.on{display:block}
+.banner{position:absolute;left:8px;right:8px;top:6px;background:#2b2f36;color:#fff;border:1px solid #9aa1ad;border-radius:16px;padding:8px 12px;z-index:15;display:none;font-size:13px;text-align:left;width:calc(100% - 16px)}
+.banner.on{display:block}
+.sws{display:flex;gap:6px 16px;flex-wrap:wrap}
+.altr{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--muted)}
+.altr button{min-height:30px;padding:2px 10px;font-size:12px;color:var(--text)}
+
+/* Selector de ubicación en mapa */
+#picker{position:absolute;left:0;right:0;top:30px;bottom:22px;z-index:25;background:var(--pbg);display:none}
+#picker.on{display:block}
+#pkbody{height:100%}
+.pk{height:100%;display:flex;flex-direction:column;gap:6px;padding:10px 12px}
+.pk h3{font-size:18px}.pkh{margin:0;font-size:13px}
+.pkmap{flex:1;min-height:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;position:relative;background:var(--map)}
+.pkmap svg{width:100%;height:100%;display:block;cursor:crosshair}
+.osm{position:absolute;right:4px;bottom:2px;font-size:10px;background:var(--pbg);color:var(--text);padding:0 4px;border-radius:4px}
+.pkctl b{font-size:15px}.pkctl input[type=range]{width:100%;min-height:34px;accent-color:var(--accent)}
+.pkw{margin:2px 0;font-size:12px;color:var(--warn);font-weight:700}
+.pki{margin:2px 0 6px;font-size:12px;color:var(--muted)}
+
+/* ---------- Panel del simulador ---------- */
+.sim{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.grid button{text-align:left}
+.hint{margin:10px 0 0;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.clk{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+fieldset{border:1px solid var(--soft);border-radius:8px;margin:0 0 10px;padding:8px 12px}
+legend{font-weight:700;padding:0 6px}
+.opt{display:flex;align-items:center;gap:8px;padding:3px 0;cursor:pointer}
+.fld{display:block;margin:8px 0 0;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--border);padding:5px 8px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+.st-ok{color:var(--ok);font-weight:700}.st-no{color:var(--bad);font-weight:700}.st-info{color:var(--muted);font-weight:700}.st-warn{color:var(--warn);font-weight:700}
+.log{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto;font-size:14px}
+.log li{padding:5px 0;border-bottom:1px solid var(--soft);display:flex;gap:8px}
+.log time{font-variant-numeric:tabular-nums;color:var(--muted);flex:none}
+details summary{cursor:pointer;font-weight:700}
+details ul{margin:8px 0 0;padding-left:20px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>S1 · Prototipo interactivo</h1>
+  <button id="theme" type="button" aria-label="Cambiar entre tema claro y oscuro">Tema: claro ☀</button>
+</header>
+
+<main class="layout">
+  <section class="stage" aria-label="Móvil simulado">
+    <div class="stagebar" role="group" aria-label="Pantalla del móvil">
+      <button type="button" data-act="view-lock" id="b-lock">Bloqueo</button>
+      <button type="button" data-act="view-shade" id="b-shade">Panel de notificaciones</button>
+      <button type="button" data-act="view-app" id="b-app">App</button>
+      <button type="button" data-act="back" aria-label="Atrás (botón de navegación)">◁ Atrás</button>
+    </div>
+    <div class="phone" id="phone">
+      <div class="sb" id="sb"></div>
+      <div class="screen" id="screen"></div>
+      <div class="banner" id="banner" role="status"></div>
+      <div id="dlg"></div>
+      <div id="picker"><div id="pkbody"></div><div id="pkdlg"></div></div>
+      <div class="toast" id="toast" role="status"></div>
+      <div class="nav"><i></i></div>
+    </div>
+  </section>
+
+  <aside class="sim" aria-label="Simulador">
+    <section class="card">
+      <h2>Escenarios</h2>
+      <div class="grid" id="scn"></div>
+      <p class="hint" id="hint">Elige un escenario y pulsa ▶ en el reloj simulado. Todo se recalcula minuto a minuto con la misma lógica que la app.</p>
+    </section>
+
+    <section class="card">
+      <h2>Reloj simulado</h2>
+      <div class="row">
+        <output id="clk" class="clk" aria-live="off"></output>
+        <button type="button" id="play" data-act="play" aria-pressed="false">▶ Reproducir</button>
+        <button type="button" data-act="step1">+1 min</button>
+        <button type="button" data-act="step10">+10 min</button>
+        <button type="button" data-act="step60">+1 h</button>
+      </div>
+      <div class="row">
+        <label class="fld" style="flex:1;min-width:180px">Velocidad
+          <select id="speed" data-chg="speed">
+            <option value="1000">Lenta (1 min por segundo)</option>
+            <option value="250">Media (4 min por segundo)</option>
+            <option value="60">Rápida (16 min por segundo)</option>
+          </select></label>
+        <label class="fld" style="flex:1;min-width:220px">Saltar a fecha y hora
+          <input type="datetime-local" id="clk-input" data-chg="clk-input"></label>
+      </div>
+      <p class="stat" id="alarmInfo" style="margin:8px 0 0"></p>
+    </section>
+
+    <section class="card">
+      <h2>Mi situación</h2>
+      <fieldset id="locs"><legend>Dónde estoy</legend></fieldset>
+      <div class="row">
+        <label class="fld" style="flex:1;min-width:200px">Permiso de ubicación
+          <select id="perm" data-chg="perm">
+            <option value="all">Todo el tiempo (2.º plano)</option>
+            <option value="fine">Solo con la app abierta</option>
+            <option value="none">Sin permiso</option>
+          </select></label>
+        <label class="fld" style="flex:1;min-width:200px">Estado de los trenes
+          <select id="disrupt" data-chg="disrupt">
+            <option value="normal">Normal (retrasos leves)</option>
+            <option value="delays">Retrasos grandes</option>
+            <option value="cancel">Cancelaciones</option>
+          </select></label>
+      </div>
+      <div class="row">
+        <label class="fld" style="flex:1;min-width:200px">Traducción de los avisos
+          <select id="trans" data-chg="trans">
+            <option value="ready">Modelo ya descargado</option>
+            <option value="first">Primera vez: descarga con wifi</option>
+            <option value="nowifi">Primera vez: sin wifi</option>
+          </select></label>
+      </div>
+      <label class="opt"><input type="checkbox" id="offline" data-chg="offline"> Sin conexión a internet</label>
+    </section>
+
+    <section class="card">
+      <h2>¿Saltaría el aviso ahora?</h2>
+      <div style="overflow:auto"><table id="cond"></table></div>
+    </section>
+
+    <section class="card">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Registro</h2><button type="button" data-act="clear-log">Limpiar</button></div>
+      <ol class="log" id="log" role="log" aria-label="Registro de decisiones"></ol>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Cómo leer este prototipo</summary>
+        <ul>
+          <li><b>Bloqueo</b>: la píldora de la Now Bar. Título grande y blanco (solo la estación), línea gris debajo con el próximo y el siguiente tren. El icono grande es el círculo S1 azul (cada línea con su color).</li>
+          <li><b>Panel</b>: la notificación desplegable con la lista de trenes y el botón Parar.</li>
+          <li><b>App</b>: el mapa ocupa toda la pantalla y los avisos van en una hoja inferior: toca o arrastra el asa (o usa la rueda del ratón sobre la hoja) para ampliarla; con la lista arriba del todo, tirar hacia abajo la recoge. Los filtros (Solo mis líneas, En español) están siempre visibles abajo mientras la hoja está desplegada del todo, y ocultos al recogerla. <b>Rutas</b> (arriba, junto a ↻ que recarga el mapa) sirve para crear y editar avisos, con ubicación y radio; allí, <b>Mapa</b> vuelve al inicio. Los avisos solo son de la S-Bahn, con cada línea en un círculo de su color. La hoja de avisos tiene solo dos posiciones: recogida o completa.</li>
+          <li><b>Pastilla de la barra de estado</b> (arriba a la izquierda): «Sig en N min» con los minutos que le quedan al próximo tren. La línea gris de la notificación repite ese tiempo y añade el siguiente tren («· luego N min»).</li>
+          <li>La lógica (franjas, días, festivos de Baviera, país, ubicación, reintento cada 10 min) replica la de <code>Schedule.java</code> y <code>AlarmReceiver.java</code>.</li>
+          <li>Los trenes y el mapa son un esquema simplificado con datos inventados; los avisos de la S1 del 9 y 10 de enero son reales y el resto de ejemplo.</li>
+          <li><b>Refresco</b>: en la app real la notificación consulta los trenes cada 15 s (antes 60 s); este simulador avanza por minutos.</li>
+          <li><b>Condiciones y Apariencia</b> (en Rutas) son plegables y empiezan cerradas. <b>Apariencia</b>: Oscuro por defecto. «Seguir al sistema» usa el tema de esta página (botón de arriba) como si fuera el del móvil.</li>
+          <li><b>Traducción</b>: en la app real la hace ML Kit en el móvil (de alemán a español). Aquí las traducciones de ejemplo están escritas a mano y el selector «Traducción de los avisos» simula la descarga del modelo.</li>
+          <li><b>Elegir en el mapa</b>: el mapa del selector es un esquema; la app real usa OpenStreetMap con Leaflet y búsqueda de direcciones por internet.</li>
+        </ul>
+      </details>
+    </section>
+  </aside>
+</main>
+
+<script>
+(()=>{
+'use strict';
+/* ================= Utilidades ================= */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const MIN=60000,DAYMS=86400000;
+const DAY=['lun','mar','mié','jue','vie','sáb','dom'];
+const DAYFULL=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+const LET=['L','M','X','J','V','S','D'];
+const MONTHS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+// La hora simulada se guarda como "hora local" en milisegundos y se lee con getUTC*.
+const mkDate=(y,m,d,hh=0,mm=0)=>Date.UTC(y,m-1,d,hh,mm);
+const dow=ms=>(new Date(ms).getUTCDay()+6)%7;
+const dayStart=ms=>Math.floor(ms/DAYMS)*DAYMS;
+const modm=ms=>Math.floor((ms-dayStart(ms))/MIN);
+const hhmm=ms=>{const d=new Date(ms);return pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())};
+const dmy=ms=>{const d=new Date(ms);return pad(d.getUTCDate())+'.'+pad(d.getUTCMonth()+1)+'.'+d.getUTCFullYear()};
+const fmtHM=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+const parseHM=s=>{const p=String(s).split(':').map(Number);return p[0]*60+(p[1]||0)};
+const stamp=ms=>DAY[dow(ms)]+' '+dmy(ms).slice(0,5)+' '+hhmm(ms);
+const inputVal=ms=>{const d=new Date(ms);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())+'T'+pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())};
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
+
+/* ================= Festivos de Baviera (igual que Holidays.java) ================= */
+function easter(y){
+  const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3);
+  const h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);
+  return {m:Math.floor((h+l-7*m+114)/31),d:(h+l-7*m+114)%31+1};
+}
+function holidayName(ms){
+  const dt=new Date(ms),y=dt.getUTCFullYear(),m=dt.getUTCMonth()+1,n=dt.getUTCDate(),t=Date.UTC(y,m-1,n);
+  const e=easter(y),eMs=Date.UTC(y,e.m-1,e.d);
+  for(const [o,nm] of [[-2,'Viernes Santo'],[1,'Lunes de Pascua'],[39,'Ascensión'],[50,'Lunes de Pentecostés'],[60,'Corpus Christi']])
+    if(t===eMs+o*DAYMS) return nm;
+  for(const [mm,dd,nm] of [[1,1,'Año Nuevo'],[1,6,'Reyes'],[5,1,'Día del Trabajo'],[8,15,'Asunción'],[10,3,'Unidad Alemana'],[11,1,'Todos los Santos'],[12,25,'Navidad'],[12,26,'2.º día de Navidad']])
+    if(m===mm&&n===dd) return nm;
+  return null;
+}
+
+/* ================= Datos de ejemplo ================= */
+const LINEC={S1:'#16bae7',S2:'#76b82a',S3:'#951b81',S4:'#e30613',S6:'#00a984',S7:'#943126',S8:'#ffcb00'};
+const colorOf=l=>LINEC[String(l).toUpperCase()]||'#16bae7';
+const darkText=hex=>{const n=parseInt(hex.slice(1),16);return (0.2126*(n>>16)+0.7152*((n>>8)&255)+0.0722*(n&255))/255>0.5};
+const LOCS={
+  home:{name:'En casa (cerca de Hackerbrücke)',lat:48.1424,lon:11.5339,cc:'DE',acc:20},
+  office:{name:'En la oficina (Unterschleißheim)',lat:48.2803,lon:11.5678,cc:'DE',acc:20},
+  near:{name:'A ~180 m de la oficina',lat:48.2819,lon:11.5678,cc:'DE',acc:20},
+  far:{name:'A ~800 m de la oficina (comiendo)',lat:48.2875,lon:11.5678,cc:'DE',acc:20},
+  city:{name:'En el centro (Marienplatz)',lat:48.1374,lon:11.5755,cc:'DE',acc:20},
+  salzburg:{name:'De viaje en Austria (Salzburgo)',lat:47.8095,lon:13.055,cc:'AT',acc:20},
+  none:{name:'Sin señal / modo avión',lat:null,lon:null,cc:null,acc:0}
+};
+const STOPS=['Leuchtenbergring','Ostbahnhof','Marienplatz','Hauptbahnhof','Hackerbrücke','Laim','Moosach','Feldmoching','Lohhof','Unterschleißheim','Neufahrn','Freising'];
+const ALIAS={'hbf':3,'munchen hbf':3,'munchen ost':1};
+const PTS=[[26,284],[44,256],[68,232],[96,214],[126,198],[150,178],[168,152],[184,126],[206,106],[232,92],[262,70],[296,42]];
+const TRUNK=[{l:'S3',d:'Holzkirchen',o:8},{l:'S7',d:'Wolfratshausen',o:5},{l:'S4',d:'Geltendorf',o:13},{l:'S6',d:'Tutzing',o:16}];
+const OFF_N=3,OFF_S=11,SEG=5,LAST=11;
+const ALERTS=[
+ {id:'a1',type:'INCIDENT',demo:true,title:'Verspätungen zwischen Neufahrn und Unterschleißheim',desc:'Wegen einer Signalstörung kommt es auf der Linie S1 zu Verspätungen von bis zu 15 Minuten. Einzelne Züge fallen aus.',pub:mkDate(2027,1,8,5,40),from:mkDate(2027,1,8,6,0),to:mkDate(2027,1,8,9,30),lines:['S1'],es:{title:'Retrasos entre Neufahrn y Unterschleißheim',desc:'Por una avería de señales hay retrasos de hasta 15 minutos en la línea S1. Algunos trenes se cancelan.'}},
+ {id:'a2',type:'SCHEDULE_CHANGE',title:'Zugausfälle zwischen München Ost und München Leuchtenbergring (09.01.2027)',desc:'Auf Grund von Bauarbeiten zur 2. Stammstrecke kommt es am Samstag, 09. Januar 2027, von 07:00 Uhr bis 20:15 Uhr auf der Linie S1 zwischen München Ost und München Leuchtenbergring zu Zugausfällen. In diesem Zeitraum findet auf dem betroffenen Streckenabschnitt kein S-Bahn-Verkehr der Linie S1 statt.',pub:mkDate(2026,12,19),from:mkDate(2027,1,9,7,0),to:mkDate(2027,1,9,20,15),lines:['S1'],url:'https://verkehrslage.db.info/',link:'zur Meldung und Anhänge',es:{title:'Cancelaciones de trenes entre München Ost y München Leuchtenbergring (09.01.2027)',desc:'Debido a las obras de la 2.ª línea principal, el sábado 9 de enero de 2027, de 07:00 a 20:15 horas, habrá cancelaciones de trenes de la línea S1 entre München Ost y München Leuchtenbergring. En ese periodo no circula la S1 en el tramo afectado.'}},
+ {id:'a3',type:'SCHEDULE_CHANGE',title:'Zugausfälle zwischen München Ost und München Leuchtenbergring (10.01.2027)',desc:'Auf Grund von Bauarbeiten zur 2. Stammstrecke kommt es am Sonntag, 10. Januar 2027, von 07:00 Uhr bis 19:15 Uhr auf der Linie S1 zwischen München Ost und München Leuchtenbergring zu Zugausfällen.',pub:mkDate(2026,12,20),from:mkDate(2027,1,10,7,0),to:mkDate(2027,1,10,19,15),lines:['S1'],url:'https://verkehrslage.db.info/',link:'zur Meldung und Anhänge',es:{title:'Cancelaciones de trenes entre München Ost y München Leuchtenbergring (10.01.2027)',desc:'Debido a las obras de la 2.ª línea principal, el domingo 10 de enero de 2027, de 07:00 a 19:15 horas, habrá cancelaciones de trenes de la línea S1 entre München Ost y München Leuchtenbergring.'}},
+ {id:'a4',type:'SCHEDULE_CHANGE',title:'Mögliche Verspätungen immer donnerstags wegen Verlegung des Marktes',desc:'Aufgrund des verlegten Donnerstagsmarktes Vaterstetten muss die MVV-Regionalbuslinie 451 in Richtung Baldham immer donnerstags zwischen 7 und 14 Uhr umgeleitet werden.',pub:mkDate(2024,9,30),from:mkDate(2024,9,30),to:mkDate(2027,4,1),lines:['451'],es:{title:'Posibles retrasos todos los jueves por el traslado del mercado',desc:'Debido al traslado del mercado de los jueves de Vaterstetten, la línea de autobús regional MVV 451 en dirección Baldham debe desviarse todos los jueves entre las 7 y las 14 horas.'}},
+ {id:'a5',type:'SCHEDULE_CHANGE',title:'Haltestelle Endorfer Au/Krones bis Ende März 2027 verlegt',desc:'Aufgrund von Bauarbeiten im Bereich der Mangfallkanalbrücke wird die Haltestelle Endorfer Au/Krones bis Ende März 2027 verlegt.',pub:mkDate(2025,1,17),from:mkDate(2025,1,17),to:mkDate(2027,3,31),lines:['340','402','412','422'],es:{title:'Parada Endorfer Au/Krones trasladada hasta finales de marzo de 2027',desc:'Debido a obras en la zona del puente del Mangfallkanal, la parada Endorfer Au/Krones se traslada hasta finales de marzo de 2027.'}}
+];
+
+/* ================= Rutas (igual que Trip.java) ================= */
+let idSeq=0;
+const mkRoute=o=>Object.assign({id:'r'+(++idSeq)+Math.random().toString(36).slice(2,5),name:'',station:'',lines:'',dest:'',start:420,end:540,days:31,walk:0,enabled:true,place:null,radius:300},o);
+const defaults=()=>[
+  mkRoute({id:'ida',name:'Ida',station:'Hackerbrücke',lines:'S1',dest:'Freising, Flughafen, Neufahrn, Unterschlei',start:390,end:570}),
+  mkRoute({id:'vuelta',name:'Vuelta',station:'Unterschleißheim',lines:'S1',dest:'!Freising, !Flughafen, !Neufahrn',start:960,end:1140,place:{lat:LOCS.office.lat,lon:LOCS.office.lon},radius:300})
+];
+const linesOf=t=>t.lines.trim().split(/[,;\s]+/).filter(Boolean);
+const firstLine=t=>linesOf(t)[0]?linesOf(t)[0].toUpperCase():'S';
+const singleLine=t=>linesOf(t).length===1;
+const wantsLine=(t,l)=>!linesOf(t).length||linesOf(t).some(x=>x.toLowerCase()===String(l).toLowerCase());
+function wants(t,destination){
+  const d=destination.toLowerCase();let has=false,inc=false;
+  for(const raw of t.dest.split(',')){
+    const p=raw.trim().toLowerCase();
+    if(p.startsWith('!')){if(p.length>1&&d.includes(p.slice(1).trim()))return false}
+    else if(p){has=true;if(d.includes(p))inc=true}
+  }
+  return !has||inc;
+}
+const daysText=t=>t.days===127?'Todos los días':t.days===31?'L–V':LET.filter((_,i)=>t.days&(1<<i)).join(' ');
+const summary=t=>`${esc(t.station)} · ${t.lines.trim()?esc(t.lines):'todas las líneas'}<br>${fmtHM(t.start)}–${fmtHM(t.end)} · ${daysText(t)}`
+  +(t.place?`<br>Solo si estoy a ≤ ${t.radius} m del lugar guardado`:'')+(t.walk>0?`<br>A pie: ${t.walk} min`:'');
+
+/* ================= Estado ================= */
+let S;
+function fresh(){
+  return {sim:mkDate(2027,1,8,6,25),loc:'home',perm:'all',disrupt:'normal',offline:false,
+    settings:{holidays:true,germany:true,alertsMine:true,translate:true},routes:defaults(),
+    phoneTheme:'dark',trans:'ready',transReady:true,transBusy:false,showOrig:new Set(),
+    svc:{running:false},notif:null,alarm:null,view:'app',tab:'home',sheet:'peek',bar:false,expNotif:true,
+    expanded:new Set(),sec:{cond:false,look:false},log:[],playing:false,speed:1000,alertsStatus:null,scenario:''};
+}
+S=fresh();
+let timer=null,alertsSig='',alertsTimer=null,transTimer=null,P=null,lastTop=0,suppressClick=0,wheelGap=250,lastWheel=0;
+const log=(k,text)=>{S.log.unshift({t:S.sim,k,text});if(S.log.length>120)S.log.pop()};
+
+/* ================= Lógica (igual que Schedule.java / Place.java) ================= */
+const allowedHere=()=>{if(!S.settings.germany)return true;const cc=LOCS[S.loc].cc;return !cc||cc==='DE'};
+const runsOnDay=(t,ms)=>t.enabled&&(t.days&(1<<dow(ms)))&&!(S.settings.holidays&&holidayName(ms));
+const inWin=(t,ms)=>{const m=modm(ms);return m>=t.start&&m<t.end};
+const windowEnd=(t,ms)=>inWin(t,ms)?dayStart(ms)+t.end*MIN:0;
+function activeRoute(ms){
+  if(!allowedHere())return null;
+  return S.routes.find(t=>runsOnDay(t,ms)&&inWin(t,ms))||null;
+}
+function nextStart(ms){
+  for(let i=0;i<8;i++){
+    const day=dayStart(ms)+i*DAYMS;let best=null;
+    for(const t of S.routes){
+      if(!runsOnDay(t,day))continue;
+      const at=day+t.start*MIN;
+      if(at>ms&&(!best||at<best.at))best={at,trip:t};
+    }
+    if(best)return best;
+  }
+  return null;
+}
+function retryAt(ms){
+  if(S.svc.running)return Infinity;
+  const t=activeRoute(ms);
+  if(!t||!t.place)return Infinity;
+  const at=ms+10*MIN;
+  return at<windowEnd(t,ms)?at:Infinity;
+}
+function scheduleNext(){
+  const n=nextStart(S.sim),ns=n?n.at:Infinity,r=retryAt(S.sim),at=Math.min(ns,r);
+  S.alarm=at===Infinity?null:{at,trip:at===ns?n.trip:null,retry:at!==ns};
+}
+const rad=x=>x*Math.PI/180;
+function dist(a,b){
+  const R=6371000,dl=rad(b.lat-a.lat),dn=rad(b.lon-a.lon);
+  const h=Math.sin(dl/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dn/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+const fmtDist=d=>d<1000?Math.round(d)+' m':(d/1000).toFixed(1).replace('.',',')+' km';
+function placeCheck(t){
+  if(!t.place)return {ok:true,known:false,text:'sin restricción'};
+  const L=LOCS[S.loc];
+  if(S.perm!=='all'||L.lat==null)return {ok:true,known:false,text:'no se puede saber, avisa igual'};
+  const d=dist(L,t.place),slack=Math.min(L.acc||0,300),ok=d-slack<=t.radius;
+  return {ok,known:true,d,text:fmtDist(d)+(ok?' ≤ ':' > ')+t.radius+' m'};
+}
+function conditions(t){
+  const ms=S.sim,hol=holidayName(ms),cc=LOCS[S.loc].cc,pc=placeCheck(t);
+  const dayOk=!!(t.days&(1<<dow(ms)));
+  return [
+    {k:'Activada',ok:t.enabled,d:t.enabled?'sí':'desactivada'},
+    {k:'Día',ok:dayOk,d:daysText(t)+' · hoy '+DAY[dow(ms)]},
+    {k:'No festivo',ok:!S.settings.holidays||!hol,d:!S.settings.holidays?'no se comprueba':hol?hol:'laborable'},
+    {k:'En Alemania',ok:allowedHere(),d:!S.settings.germany?'no se comprueba':cc?cc:'país desconocido'},
+    {k:'Franja',ok:inWin(t,ms),d:fmtHM(t.start)+'–'+fmtHM(t.end)+' (ahora '+hhmm(ms)+')'},
+    {k:'En el lugar',ok:pc.ok,d:pc.text,unknown:!pc.known&&!!t.place}
+  ];
+}
+
+/* ---------- Trenes de ejemplo ---------- */
+const hsh=k=>{k=(k^0x9e3779b9)>>>0;k=Math.imul(k,2654435761)>>>0;return (k>>>16)%100};
+const par=r=>((r%2)+2)%2;
+function findStation(q){
+  const n=norm(q.trim());
+  if(!n)return -1;
+  if(ALIAS[n]!==undefined)return ALIAS[n];
+  let i=STOPS.findIndex(s=>norm(s).startsWith(n));
+  if(i<0)i=STOPS.findIndex(s=>norm(s).includes(n));
+  return i;
+}
+function departures(idx,now){
+  const out=[],m0=Math.floor(now/MIN);
+  for(let m=m0-1;m<=m0+120;m++){
+    const mk=(line,dest,delay,cancelled,dir)=>out.push({line,dest,planned:m*MIN,delay,cancelled,real:(m+delay)*MIN,dir});
+    const dl=dir=>{const h=hsh(m*13+idx*101+(dir==='N'?1:2));return S.disrupt==='delays'?2+h%9:(h<72?0:h<88?1:h<96?2:4)};
+    if(idx<LAST){
+      const x=m-OFF_N-SEG*idx;
+      if(x%20===0){const r=x/20,c=S.disrupt==='cancel'&&par(r)===0;
+        // Tren acoplado: un tramo va a Freising y otro al Flughafen, y la API da dos salidas a la misma hora
+        if(par(r)===0)mk('S1','Freising',dl('N'),c,'N');
+        mk('S1','Flughafen München',dl('N'),c,'N')}
+    }
+    if(idx>0){
+      const x=m-OFF_S-SEG*(11-idx);
+      if(x%20===0){const r=x/20;
+        if(!(idx===LAST&&par(r)===1))mk('S1',par(r)===0?'Leuchtenbergring':'Ostbahnhof',dl('S'),S.disrupt==='cancel'&&par(r)===1,'S');}
+    }
+    if(idx>=1&&idx<=4)for(const p of TRUNK)if(((m%20)+20)%20===p.o)mk(p.l,p.d,0,false,'X');
+  }
+  return out.sort((a,b)=>a.planned-b.planned);
+}
+
+/* ---------- Notificación (igual que TrainService.tick) ---------- */
+function buildNotif(t){
+  const first=firstLine(t);let badge=first;
+  const mk=(title,next,details,err,chip)=>({title,next,chip:chip||next,details,badge,color:colorOf(badge),err});
+  if(S.offline)return mk(first+': error al consultar','Reintentando','Sin conexión o servidor no disponible. Reintentando...',true);
+  const idx=findStation(t.station);
+  if(idx<0)return mk(first+': error al consultar','Reintentando','Parada no encontrada: '+t.station,true);
+  const now=S.sim,deps=departures(idx,now),earliest=now-30000; // aunque no te dé tiempo a llegar, se sigue viendo hasta que salga (puedes ir de camino)
+  const lines=[],picked=[],seen=new Set();let title=t.station,next=null,chip=null,hasFirst=false,count=0;
+  for(const d of deps){
+    if(count>=3)break;
+    if(!wantsLine(t,d.line)||d.real<earliest||!wants(t,d.dest))continue;
+    // Tren acoplado (Freising + Flughafen a la misma hora): cuenta como uno solo
+    const key=d.line+'|'+Math.floor(d.planned/MIN);if(seen.has(key))continue;seen.add(key);picked.push(d);
+    if(count===0)badge=d.line;
+    count++;
+    const min=Math.max(0,Math.floor((d.real-now)/MIN));
+    let s=singleLine(t)?'':d.line+' · ';
+    if(d.cancelled)s+='❌ '+hhmm(d.planned)+' CANCELADO';
+    else{
+      s+=min+' min · '+hhmm(d.planned);
+      if(d.delay>0)s+=' (+'+d.delay+')';
+      if(!hasFirst){hasFirst=true;title=t.station;chip='Sig en '+min+' min'} // título sin minutos: ya los dice la pastilla
+      else if(next===null)next=' · luego '+min+' min';
+    }
+    // Sin destino: «16 min · 03:43 (+2) → Sal en 4 min»
+    if(t.walk>0&&!d.cancelled){const leave=min-t.walk;s+=leave<=0?' → ¡Sal ya!':' → Sal en '+leave+' min'}
+    lines.push(s);
+  }
+  if(!hasFirst){next='Sin trenes';chip=next}else next=chip+(next===null?' · sin más trenes':next);
+  const out=mk(title,next,count>0?lines.join('\n'):'No aparecen trenes '+first,false,chip);
+  out.trains=picked;return out;
+}
+function startService(t,manual){
+  const we=windowEnd(t,S.sim);
+  S.svc={running:true,tripId:t.id,until:we||S.sim+45*MIN};
+  log('ok','Notificación iniciada para «'+t.name+'» hasta las '+hhmm(S.svc.until)+(manual&&!we?' (arranque manual: 45 min)':''));
+  refreshNotif(true);
+}
+function stopService(why){
+  S.svc={running:false};S.notif=null;
+  log('info',why);
+  scheduleNext();
+}
+function refreshNotif(isStart){
+  const t=S.routes.find(r=>r.id===S.svc.tripId);
+  if(!t){stopService('Ruta borrada: se detiene la notificación');return}
+  if(S.sim>=S.svc.until){stopService('Fin de la franja de «'+t.name+'»: se detiene la notificación');return}
+  const was=S.notif;
+  S.notif=buildNotif(t);
+  if(isStart&&S.view!=='shade')banner(S.notif);
+  if(was&&was.err!==S.notif.err)log(S.notif.err?'warn':'ok',S.notif.err?'Error al consultar: '+S.notif.details:'Conexión recuperada');
+}
+
+/* ---------- Alarmas (igual que AlarmReceiver) ---------- */
+function fireAlarm(){
+  const a=S.alarm;
+  log('info','Alarma de las '+hhmm(S.sim)+(a.retry?' (reintento de ubicación)':' (inicio de «'+a.trip.name+'»)'));
+  scheduleNext();
+  if(S.svc.running){log('info','Ya hay una notificación activa: no se hace nada');return}
+  const t=activeRoute(S.sim);
+  if(!t){
+    const c=a.trip?conditions(a.trip).find(x=>!x.ok):null;
+    log('no','No sale'+(a.trip?' «'+a.trip.name+'»':'')+': '+(c?c.k+' ✕ ('+c.d+')':'ninguna ruta cumple las condiciones'));
+    return;
+  }
+  if(!t.place){log('ok','Condiciones cumplidas para «'+t.name+'» (sin restricción de ubicación)');startService(t,false);return}
+  const pc=placeCheck(t);
+  if(pc.ok){
+    log(pc.known?'ok':'warn',pc.known?'Ubicación ✓ ('+pc.text+')':'Ubicación desconocida ('+(S.perm!=='all'?'sin permiso en 2.º plano':'sin señal GPS')+'): se avisa igualmente');
+    startService(t,false);
+  }else{
+    log('no','No sale «'+t.name+'»: estás a '+fmtDist(dist(LOCS[S.loc],t.place))+' del lugar (radio '+t.radius+' m)');
+    log('info',S.alarm&&S.alarm.retry?'Se vuelve a comprobar a las '+hhmm(S.alarm.at):'No hay más reintentos en esta franja');
+  }
+}
+function tickMinute(){
+  if(S.svc.running)refreshNotif(false);
+  if(S.alarm&&S.alarm.at<=S.sim)fireAlarm();
+}
+function step(n){
+  for(let i=0;i<n;i++){S.sim+=MIN;tickMinute()}
+  renderAll(true);
+}
+
+/* ================= Interfaz del móvil ================= */
+// Icono grande de la notificación: PNG con la línea (S1, S2...) en su color, incluido como recurso de la app
+const badgeHtml=n=>`<span class="badge" aria-hidden="true" style="background:${n.color};color:${darkText(n.color)?'#000':'#fff'}">${esc(n.badge)}</span>`;
+
+function renderStatus(){
+  const n=S.notif,L=LOCS[S.loc];
+  $('#sb').innerHTML=`<span class="t">${hhmm(S.sim)}</span>`
+    +(n?`<span class="chip" title="Pastilla de la barra de estado: minutos que le quedan al próximo tren"><i class="dot" style="background:${n.color}"></i>${esc(n.chip)}</span>`:'')
+    +`<span class="net" aria-label="Red móvil: ${L.cc?'país '+L.cc:'sin red'}">${L.cc?'LTE · '+L.cc:'Sin red'}</span>`;
+}
+function viewLock(){
+  const d=new Date(S.sim),n=S.notif;
+  return `<div class="lock"><div class="clock">${hhmm(S.sim)}</div><div class="date">${DAYFULL[dow(S.sim)]}, ${d.getUTCDate()} de ${MONTHS[d.getUTCMonth()]}</div>`
+    +(n?`<button type="button" class="pill" data-act="open-app" aria-label="Abrir MySbahn. ${esc(n.title)}. ${esc(n.next)}">${badgeHtml(n)}<span class="ptxt"><b>${esc(n.title)}</b><span>${esc(n.next)}</span></span></button>`
+       :`<p class="lockmsg">Sin avisos de tren activos</p>`)+`</div>`;
+}
+function viewShade(){
+  const n=S.notif;
+  return `<div class="shade"><div class="qs"><b>${hhmm(S.sim)}</b><span>${DAY[dow(S.sim)]} ${dmy(S.sim).slice(0,5)}</span></div>`
+    +(n?`<article class="ncard" aria-label="Notificación de MySbahn"><div class="nh">${badgeHtml(n)}<span class="napp">MySbahn · ahora</span>`
+       +`<button type="button" data-act="toggle-exp" aria-expanded="${S.expNotif}" aria-label="${S.expNotif?'Contraer':'Desplegar'} notificación">${S.expNotif?'▴':'▾'}</button></div>`
+       +`<div class="nt">${esc(n.title)}</div><div class="nn">${esc(n.next)}</div>`
+       +(S.expNotif?`<pre class="nd">${esc(n.details)}</pre>`:'')
+       +`<div class="na"><button type="button" data-act="open-app">Abrir</button><button type="button" data-act="svc-stop">Parar</button></div></article>`
+       :`<p class="lockmsg">Sin notificaciones</p>`)+`</div>`;
+}
+
+/* ----- Mapa esquemático ----- */
+function mapSvg(){
+  const myIdx={};
+  for(const t of S.routes)if(t.enabled){const i=findStation(t.station);if(i>=0)(myIdx[i]=myIdx[i]||[]).push(t.name)}
+  const pts=PTS.map(p=>p.join(',')).join(' ');
+  let g=`<svg viewBox="0 0 330 310" preserveAspectRatio="xMidYMid meet" aria-hidden="true">`
+    +`<polyline points="${pts}" fill="none" stroke="var(--mapline)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`
+    +`<polyline points="${pts}" fill="none" stroke="${LINEC.S1}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  PTS.forEach((p,i)=>{
+    const mine=myIdx[i],left=i%2===1,tx=p[0]+(left?-11:11),anchor=left?'end':'start';
+    const label=(i===11?'Freising / Flughafen':STOPS[i])+(mine?' · '+mine.join(', '):'');
+    g+=`<circle cx="${p[0]}" cy="${p[1]}" r="${mine?8:4}" fill="${mine?'var(--accent)':'var(--map)'}" stroke="var(--mapline)" stroke-width="2"/>`
+      +(mine?`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="var(--on-accent)"/>`:'')
+      +`<text x="${tx}" y="${p[1]+4}" text-anchor="${anchor}" font-size="10" ${mine?'font-weight="700"':''} fill="var(--text)" stroke="var(--map)" stroke-width="3" paint-order="stroke">${esc(label)}</text>`;
+  });
+  const mf=S.sim/MIN,tri=(pos,dir)=>{
+    const i=Math.min(Math.floor(pos),10),f=pos-i,p=PTS[i],q=PTS[i+1];
+    const x=p[0]+(q[0]-p[0])*f,y=p[1]+(q[1]-p[1])*f;
+    let ang=Math.atan2(q[1]-p[1],q[0]-p[0])*180/Math.PI;if(dir==='S')ang+=180;
+    return `<polygon transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${ang.toFixed(0)})" points="-7,-6 8,0 -7,6" fill="#fff" stroke="#000" stroke-width="2"/>`;
+  };
+  for(let r=Math.ceil((mf-OFF_N-SEG*11)/20);r<=Math.floor((mf-OFF_N)/20);r++){
+    const pos=(mf-OFF_N-20*r)/SEG,end=par(r)===0?11:10;
+    if(pos>=0&&pos<=end&&!(S.disrupt==='cancel'&&par(r)===0))g+=tri(pos,'N');
+  }
+  for(let r=Math.ceil((mf-OFF_S-55)/20);r<=Math.floor((mf-OFF_S)/20);r++){
+    const pos=11-(mf-OFF_S-20*r)/SEG,start=par(r)===0?11:10;
+    if(pos>=0&&pos<=start&&!(S.disrupt==='cancel'&&par(r)===1))g+=tri(pos,'S');
+  }
+  return g+'</svg>';
+}
+function fillMap(){const m=$('#mapsvg');if(m)m.innerHTML=mapSvg()}
+
+/* ----- Avisos ----- */
+function myLines(){
+  const set=new Set();
+  for(const t of S.routes){if(!t.enabled||!t.lines.trim())continue;linesOf(t).forEach(l=>set.add(l.toUpperCase()))}
+  return set;
+}
+function visibleAlerts(){
+  const now=S.sim,mine=myLines(),filter=S.settings.alertsMine&&mine.size>0;
+  const list=ALERTS.filter(a=>a.pub<=now&&now<=a.to&&(filter?a.lines.some(l=>mine.has(l.toUpperCase())):a.lines.some(l=>/^S\d+$/i.test(l.trim()))));
+  list.sort((a,b)=>((a.from<=now&&now<=a.to)?0:1)-((b.from<=now&&now<=b.to)?0:1)||a.from-b.from);
+  return {list,filter};
+}
+function translated(){return S.settings.translate&&S.transReady}
+function alertCard(a){
+  const now=S.sim,ongoing=a.from<=now&&now<=a.to,open=S.expanded.has(a.id);
+  const tr=translated(),orig=S.showOrig.has(a.id),txt=tr&&!orig?a.es:a;
+  const kind=(a.type==='INCIDENT'?'⚠ INTERRUPCIÓN':'ℹ OBRAS / CAMBIOS')+(ongoing?' · EN CURSO':'')+(a.demo?' · (ejemplo inventado)':'');
+  const chips=a.lines.map(l=>{const c=colorOf(l);return `<span class="lc" role="img" aria-label="Línea ${esc(l)}" style="background:${c};color:${darkText(c)?'#000':'#fff'}">${esc(l)}</span>`}).join('');
+  return `<article class="al"><button type="button" class="alh" data-act="alert-toggle" data-id="${a.id}" aria-expanded="${open}">`
+    +`<span class="alr"><span class="alk">${esc(kind)}</span>${chips}</span><span class="alt">${esc(txt.title)}</span><span class="alw">${stamp(a.from)} – ${stamp(a.to)}</span></button>`
+    +`<div class="ald"><div class="${open?'':'clamp'}">${esc(txt.desc)}</div>`
+    +(tr?`<div class="altr"><span>${orig?'Texto original en alemán':'Traducido automáticamente del alemán'}</span><button type="button" data-act="alert-orig" data-id="${a.id}">${orig?'Ver traducción':'Ver original'}</button></div>`:'')
+    +`${open&&a.url?`<a href="${a.url}" target="_blank" rel="noopener noreferrer">${esc(a.link||'Más información')} (se abre fuera de la app)</a>`:''}</div></article>`;
+}
+function startTranslate(){
+  if(S.transBusy||S.transReady||S.trans!=='first')return;
+  S.transBusy=true;log('info','Descargando el modelo de traducción alemán → español');
+  clearTimeout(transTimer);transTimer=setTimeout(finishTranslate,1500);
+}
+function finishTranslate(){
+  clearTimeout(transTimer);S.transBusy=false;S.transReady=true;S.trans='ready';
+  log('ok','Modelo descargado: avisos traducidos');renderSim();fillAlerts(true);
+}
+function fbarHtml(){
+  const f=(act,on,l)=>`<button type="button" data-act="${act}" aria-pressed="${on}">${on?'✓ ':''}${l}</button>`;
+  return f('f-mine',S.settings.alertsMine,'Solo mis líneas')+f('f-trans',S.settings.translate,'En español');
+}
+function fitSheet(){
+  const sh=$('#sheet');if(!sh)return;
+  sh.style.setProperty('--peek',$('.sh-head',sh).offsetHeight+'px');
+}
+function setBar(on){S.bar=on;const f=$('#fbar');if(f)f.classList.toggle('on',on)}
+const SHEET=['peek','full'];
+function setSheet(st){S.sheet=st;const sh=$('#sheet');if(sh)sh.dataset.st=st;syncBar()}
+/* Filtros: ocultos por defecto; el botón Filtros los activa/desactiva (solo se ven con la hoja desplegada) */
+function syncBar(){setBar(!!S.fOn&&S.sheet==='full');const b=$('[data-act=filters]');if(b){b.setAttribute('aria-pressed',!!S.fOn);b.textContent=(S.fOn?'✓ ':'')+'Filtros'}}
+function sheetStep(d){setSheet(SHEET[Math.max(0,Math.min(1,SHEET.indexOf(S.sheet)+d))])}
+function fillAlerts(force){
+  const box=$('#alerts');if(!box)return;
+  const {list,filter}=visibleAlerts();
+  const sig=JSON.stringify([list.map(a=>a.id+(a.from<=S.sim?'1':'0')),[...S.expanded],filter,S.alertsStatus,S.settings.translate,S.settings.alertsMine,S.transReady,S.transBusy,S.trans,[...S.showOrig]]);
+  if(!force&&sig===alertsSig)return;
+  alertsSig=sig;
+  const top=box.scrollTop;
+  let status=S.alertsStatus||(list.length===0?(filter?'Sin avisos para tus líneas':'Sin avisos'):'Actualizado '+hhmm(S.sim));
+  if(!S.alertsStatus&&S.settings.translate&&!S.transReady){
+    if(S.trans==='nowifi')status='No se pudo descargar el modelo de traducción. Conéctate a una wifi e inténtalo de nuevo.';
+    else{status='Traduciendo al español… (la primera vez descarga el modelo, solo con wifi)';startTranslate()}
+  }
+  $('#al-title').textContent='Avisos ('+list.length+')';
+  $('#al-status').textContent=status;
+  $('#fbar').innerHTML=fbarHtml();syncBar();
+  box.innerHTML=list.map(alertCard).join('');
+  box.scrollTop=top;lastTop=top;
+  fitSheet();
+}
+function viewHome(){
+  return `<div class="app"><div class="apptop"><h2>MySbahn</h2><button type="button" class="ib" data-act="reload-map" aria-label="Recargar el mapa" title="Recargar el mapa">↻</button><button type="button" data-act="goto-routes">Rutas</button></div>`
+    +`<div class="hm"><div class="mapbox" role="img" aria-label="Live Map de la S-Bahn, vista esquemática (esquema de ejemplo)"><div class="mapnote">Esquema de ejemplo. La app real carga aquí solo el Live Map.</div><div id="mapsvg" style="height:100%"></div></div>`
+    +`<section class="sheet" id="sheet" data-st="${S.sheet}" aria-label="Avisos"><div class="sh-head"><button type="button" class="handle" data-act="sheet-toggle" aria-label="Ampliar o reducir los avisos"><i></i></button>`
+    +`<div class="ah"><h3 id="al-title">Avisos</h3><button type="button" data-act="filters" aria-pressed="false">Filtros</button><button type="button" data-act="refresh-alerts">Actualizar</button></div>`
+    +`<div class="stat" id="al-status" role="status"></div></div><div class="alerts" id="alerts"></div></section>`
+    +`<div class="fbar${S.bar?' on':''}" id="fbar" role="group" aria-label="Filtros de avisos"></div></div></div>`;
+}
+
+/* ----- Rutas ----- */
+function nextAlarmText(){
+  const n=nextStart(S.sim);
+  return n?'Próximo aviso: '+DAYFULL[dow(n.at)]+' '+hhmm(n.at)+' · '+n.trip.name:'Sin avisos programados';
+}
+function routeCard(t){
+  return `<article class="route" aria-label="Ruta ${esc(t.name)}"><div class="rh"><h3>${esc(t.name)}</h3>`
+    +`<label class="cond" style="margin:0"><input type="checkbox" role="switch" data-chg="route-on" data-id="${t.id}" ${t.enabled?'checked':''}> ${t.enabled?'Activa':'Parada'}</label></div>`
+    +`<div class="rsum">${summary(t)}</div><div class="rrow"><button type="button" data-act="route-see" data-id="${t.id}">Ver ahora</button><button type="button" data-act="route-edit" data-id="${t.id}">Editar</button></div></article>`;
+}
+function viewRoutes(){
+  return `<div class="app"><div class="apptop"><h2>MySbahn</h2><button type="button" data-act="goto-home" aria-label="Volver al mapa">Mapa</button></div><div class="rbody"><h2 class="rtitle">Mis trenes</h2>`
+    +`<div class="nextal" id="nextAlarm">${esc(nextAlarmText())}</div>`+S.routes.map(routeCard).join('')
+    +`<button type="button" class="fullw" data-act="route-add">+ Añadir ruta</button>`
+    +`<details class="sec" data-sec="cond" ${S.sec.cond?'open':''}><summary>Condiciones</summary>`
+    +`<label class="cond"><input type="checkbox" data-chg="holidays" ${S.settings.holidays?'checked':''}> No avisar en festivos de Baviera</label>`
+    +`<label class="cond"><input type="checkbox" data-chg="germany" ${S.settings.germany?'checked':''}> Solo avisar si estoy en Alemania</label>`
+    +`</details><details class="sec" data-sec="look" ${S.sec.look?'open':''}><summary>Apariencia \u00b7 ${({system:'Seguir al sistema',light:'Claro',dark:'Oscuro'})[S.phoneTheme]}</summary><div role="radiogroup" aria-label="Apariencia">`
+    +[['system','Seguir al sistema'],['light','Claro'],['dark','Oscuro']].map(([v,l])=>`<label class="cond"><input type="radio" name="ptheme" value="${v}" data-chg="ptheme" ${S.phoneTheme===v?'checked':''}> ${l}</label>`).join('')
+    +`</div></details></div></div>`;
+}
+
+function renderScreen(){
+  const sc=$('#screen');
+  if(S.view==='lock')sc.innerHTML=viewLock();
+  else if(S.view==='shade')sc.innerHTML=viewShade();
+  else if(S.tab==='routes')sc.innerHTML=viewRoutes();
+  else{sc.innerHTML=viewHome();alertsSig='';fillMap();fillAlerts(true)}
+  for(const [id,v] of [['b-lock','lock'],['b-shade','shade'],['b-app','app']])$('#'+id).setAttribute('aria-pressed',S.view===v);
+}
+function updateScreenLight(){
+  if(S.view==='lock'||S.view==='shade')renderScreen();
+  else if(S.tab==='home'){fillMap();fillAlerts(false)}
+  else{const n=$('#nextAlarm');if(n)n.textContent=nextAlarmText()}
+}
+
+/* ----- Diálogos, avisos y toasts ----- */
+let dlgSeq=0,toastT=null,bannerT=null;
+function toast(msg){
+  const t=$('#toast');t.textContent=msg;t.classList.add('on');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600);
+}
+function banner(n){
+  const b=$('#banner');
+  b.innerHTML=`<b>${esc(n.title)}</b><br>${esc(n.next)}`;b.classList.add('on');
+  clearTimeout(bannerT);bannerT=setTimeout(()=>b.classList.remove('on'),4000);
+}
+function dialog({title,html,buttons,stack}){
+  const el=document.createElement('div'),id='dt'+(++dlgSeq);
+  el.className='dlg';
+  el.innerHTML=`<div class="dbox" role="dialog" aria-modal="true" aria-labelledby="${id}"><h3 id="${id}">${esc(title)}</h3><div class="dbody">${html||''}</div><div class="dbtns${stack?' stack':''}"></div></div>`;
+  const bar=$('.dbtns',el);
+  for(const b of buttons){
+    const x=document.createElement('button');
+    x.type='button';x.textContent=b.label;if(b.primary)x.className='primary';
+    x.addEventListener('click',()=>{if(b.fn&&b.fn(el)===false)return;el.remove()});
+    bar.appendChild(x);
+  }
+  (P?$('#pkdlg'):$('#dlg')).appendChild(el);
+  const f=el.querySelector('input,button');if(f)f.focus();
+  return el;
+}
+const sysPerm=(title,opts)=>dialog({title,stack:true,html:'',buttons:opts.map(([label,fn],i)=>({label,primary:i===0,fn}))});
+function askBackground(){
+  if(S.perm==='all')return;
+  dialog({title:'Ubicación en segundo plano',
+    html:'<p>Para comprobar dónde estás cuando salta el aviso automático, elige «Permitir todo el tiempo» y ubicación precisa en la pantalla de permisos.</p>',
+    buttons:[{label:'Ahora no'},{label:'Continuar',primary:true,fn:()=>{
+      sysPerm('S1: acceso a la ubicación',[
+        ['Permitir todo el tiempo',()=>{S.perm='all';renderSim();toast('Permiso concedido')}],
+        ['Solo con la app abierta',()=>{}]]);
+    }}]});
+}
+function requestLocation(cb){
+  if(S.perm==='none'){
+    sysPerm('¿Permitir que S1 acceda a la ubicación precisa de este dispositivo?',[
+      ['Mientras la app está en uso',()=>{S.perm='fine';renderSim();cb();askBackground()}],
+      ['No permitir',()=>toast('Hace falta el permiso de ubicación precisa para esta condición')]]);
+    return;
+  }
+  cb();askBackground();
+}
+function placeInfo(p){
+  if(!p)return 'Sin restricción: el aviso salta estés donde estés.';
+  const known=Object.values(LOCS).find(l=>l.lat!=null&&dist(l,p)<5);
+  return 'Solo avisar cerca de '+p.lat.toFixed(5)+', '+p.lon.toFixed(5)+(known?' ('+known.name+')':'');
+}
+
+/* ----- Editor de rutas (igual que RoutesActivity.edit) ----- */
+function editRoute(existing){
+  const t=existing||mkRoute({name:'',station:'',lines:'',dest:''});
+  const d={start:t.start,end:t.end,days:t.days,place:t.place?{...t.place}:null};
+  const html=`<label>Nombre (p. ej. Trabajo, Cole)<input type="text" id="e-name" value="${esc(t.name)}"></label>`
+    +`<label>Estación de salida<input type="text" id="e-station" value="${esc(t.station)}"></label>`
+    +`<label>Líneas (vacío = todas; p. ej. S1, S8)<input type="text" id="e-lines" value="${esc(t.lines)}"></label>`
+    +`<label>Destinos (A, B o !excluir; vacío = todos)<input type="text" id="e-dest" value="${esc(t.dest)}"></label>`
+    +`<label>Minutos a pie hasta la estación<input type="number" id="e-walk" min="0" value="${t.walk||''}"></label>`
+    +`<div class="rowb"><label>Desde<input type="time" id="e-start" value="${fmtHM(t.start)}"></label><label>Hasta<input type="time" id="e-end" value="${fmtHM(t.end)}"></label></div>`
+    +`<div class="days" role="group" aria-label="Días de la semana">${LET.map((l,i)=>`<button type="button" data-d="${i}" aria-pressed="${!!(t.days&(1<<i))}">${l}${t.days&(1<<i)?'✓':''}</button>`).join('')}</div>`
+    +`<h3 style="margin-top:16px">Ubicación (opcional)</h3><p id="e-place" style="font-size:13px"></p>`
+    +`<button type="button" class="primary" id="e-map" style="width:100%">Elegir en el mapa</button>`
+    +`<div class="rowb"><button type="button" id="e-here" class="oneline" style="flex:2" aria-label="Usar mi ubicación actual">Usar ubi actual</button><button type="button" id="e-clear" class="oneline">Quitar</button></div>`
+    +`<label>Radio en metros (mínimo 100)<input type="number" id="e-rad" min="100" value="${Math.max(100,t.radius)}"></label>`;
+  const el=dialog({title:existing?'Editar ruta':'Nueva ruta',html,buttons:[
+    ...(existing?[{label:'Borrar',fn:()=>{confirmDelete(t);return false}}]:[]),
+    {label:'Cancelar'},
+    {label:'Guardar',primary:true,fn:el=>{
+      const v=id=>$('#'+id,el).value;
+      const station=v('e-station').trim();
+      if(!station){toast('Falta la estación');return false}
+      if(parseHM(v('e-start'))>=parseHM(v('e-end'))){toast('La hora de inicio debe ser anterior al fin');return false}
+      if(!d.days){toast('Elige al menos un día');return false}
+      Object.assign(t,{station,name:v('e-name').trim()||station,lines:v('e-lines').trim().toUpperCase(),dest:v('e-dest').trim(),
+        walk:Math.max(0,parseInt(v('e-walk'))||0),start:parseHM(v('e-start')),end:parseHM(v('e-end')),days:d.days,
+        place:d.place,radius:Math.max(100,parseInt(v('e-rad'))||0)});
+      if(!S.routes.includes(t))S.routes.push(t);
+      log('info','Ruta «'+t.name+'» guardada');
+      scheduleNext();renderAll();
+    }}]});
+  const refresh=()=>{$('#e-place',el).textContent=placeInfo(d.place)};refresh();
+  el.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.d!==undefined){
+      const i=+b.dataset.d;d.days^=1<<i;const on=!!(d.days&(1<<i));
+      b.setAttribute('aria-pressed',on);b.textContent=LET[i]+(on?'✓':'');
+    }else if(b.id==='e-here'){
+      requestLocation(()=>{
+        toast('Buscando ubicación...');
+        setTimeout(()=>{const L=LOCS[S.loc];
+          if(L.lat==null){toast('No se pudo obtener la ubicación. Activa el GPS.');return}
+          d.place={lat:L.lat,lon:L.lon};refresh();},700);
+      });
+    }else if(b.id==='e-clear'){d.place=null;refresh()}
+    else if(b.id==='e-map'){
+      openPicker(d.place,parseInt($('#e-rad',el).value)||300,(pl,r)=>{d.place=pl;$('#e-rad',el).value=r;refresh()});
+    }
+  });
+}
+
+/* ----- Selector de ubicación en mapa (igual que PlacePickerActivity) ----- */
+const MPP=63,LAT0=48.33,LON0=11.40,KLON=111320*Math.cos(rad(48.2)),KLAT=111320;
+const toXY=(la,lo)=>[(lo-LON0)*KLON/MPP,(LAT0-la)*KLAT/MPP];
+const toLL=(x,y)=>({lat:LAT0-y*MPP/KLAT,lon:LON0+x*MPP/KLON});
+const S1GEO=[[48.1424,11.5339,'Hackerbrücke'],[48.1417,11.5021,'Laim'],[48.16,11.51,null],[48.179,11.53,'Moosach'],[48.2197,11.5424,'Feldmoching'],[48.2518,11.5836,'Lohhof'],[48.2803,11.5678,'Unterschleißheim']];
+const GAZ=[['unterschle',LOCS.office],['oficina',LOCS.office],['hackerbr',LOCS.home],['marienplatz',LOCS.city],['lohhof',{lat:48.2518,lon:11.5836}],['moosach',{lat:48.179,lon:11.53}],['laim',{lat:48.1417,lon:11.5021}]];
+function openPicker(place,radius,cb){
+  P={lat:place?place.lat:null,lon:place?place.lon:null,radius:Math.min(2000,Math.max(100,radius||300)),cb};
+  $('#pkbody').innerHTML=`<div class="pk" role="dialog" aria-modal="true" aria-labelledby="pk-t"><h3 id="pk-t">Elegir lugar</h3>`
+    +`<p class="pkh">Toca el mapa para marcar el lugar y ajusta el radio.</p>`
+    +`<div class="rowb" style="margin:0"><input type="text" id="pk-q" placeholder="Buscar dirección o lugar" aria-label="Buscar dirección o lugar"><button type="button" data-act="pk-search" style="flex:none">Buscar</button></div>`
+    +`<div class="pkmap"><svg id="pk-svg" viewBox="0 0 330 400" role="img" aria-label="Mapa: toca para marcar el lugar"></svg><span class="osm">© OpenStreetMap (esquema de ejemplo)</span></div>`
+    +`<div class="pkctl"><b id="pk-rl"></b><input type="range" id="pk-r" min="100" max="2000" step="10" value="${P.radius}" aria-label="Radio en metros">`
+    +`<p class="pkw" id="pk-w">Con menos de 150 m puede fallar dentro de edificios: el GPS pierde precisión.</p><p class="pki" id="pk-i"></p>`
+    +`<div class="rowb"><button type="button" data-act="pk-me">Mi ubicación</button><button type="button" data-act="pk-cancel">Cancelar</button><button type="button" class="primary" id="pk-ok" data-act="pk-ok">Aceptar</button></div></div></div>`;
+  $('#picker').classList.add('on');
+  paintPicker();
+  $('#pk-q').focus();
+}
+function closePicker(){
+  P=null;$('#pkbody').innerHTML='';$('#pkdlg').innerHTML='';$('#picker').classList.remove('on');
+}
+function paintPicker(){
+  const svg=$('#pk-svg');if(!svg||!P)return;
+  const pts=S1GEO.map(p=>toXY(p[0],p[1]).map(v=>v.toFixed(1)).join(',')).join(' ');
+  let g=`<rect width="330" height="400" fill="var(--map)"/>`
+    +`<polyline points="${pts}" fill="none" stroke="var(--mapline)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`
+    +`<polyline points="${pts}" fill="none" stroke="${LINEC.S1}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const lab=(x,y,n)=>`<circle cx="${x}" cy="${y}" r="4" fill="var(--map)" stroke="var(--mapline)" stroke-width="2"/><text x="${x+8}" y="${y+4}" font-size="11" fill="var(--text)" stroke="var(--map)" stroke-width="3" paint-order="stroke">${esc(n)}</text>`;
+  for(const [la,lo,n] of S1GEO)if(n){const [x,y]=toXY(la,lo);g+=lab(x,y,n)}
+  {const [x,y]=toXY(LOCS.city.lat,LOCS.city.lon);g+=lab(x,y,'Marienplatz')}
+  if(P.lat!=null){
+    const [x,y]=toXY(P.lat,P.lon);
+    g+=`<circle class="pkcircle" cx="${x}" cy="${y}" r="${P.radius/MPP}" fill="var(--accent)" fill-opacity=".2" stroke="var(--accent)" stroke-width="2.5"/>`
+      +`<circle class="pkpin" cx="${x}" cy="${y}" r="6" fill="var(--accent)" stroke="var(--text)" stroke-width="2"/>`;
+  }
+  svg.innerHTML=g;
+  $('#pk-rl').textContent='Radio: '+P.radius+' m';
+  $('#pk-w').style.display=P.radius<150?'':'none';
+  $('#pk-i').textContent=P.lat==null?'Aún no has marcado ningún lugar':'Lugar: '+P.lat.toFixed(5)+', '+P.lon.toFixed(5);
+  $('#pk-ok').disabled=P.lat==null;
+}
+function pickerSearch(){
+  const q=($('#pk-q').value||'').trim().toLowerCase();if(!q)return;
+  if(S.offline){toast('No se pudo buscar. Revisa la conexión.');return}
+  const hit=GAZ.find(([k])=>q.includes(k));
+  if(!hit){toast('Sin resultados para «'+$('#pk-q').value.trim()+'»');return}
+  P.lat=hit[1].lat;P.lon=hit[1].lon;paintPicker();
+}
+function pickerMe(){
+  requestLocation(()=>{
+    toast('Buscando ubicación...');
+    setTimeout(()=>{
+      if(!P)return;const L=LOCS[S.loc];
+      if(L.lat==null){toast('No se pudo obtener la ubicación. Activa el GPS.');return}
+      P.lat=L.lat;P.lon=L.lon;paintPicker();
+    },500);
+  });
+}
+document.addEventListener('click',e=>{
+  const svg=e.target.closest&&e.target.closest('#pk-svg');if(!svg||!P)return;
+  const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
+  const q=pt.matrixTransform(svg.getScreenCTM().inverse());
+  const ll=toLL(Math.min(330,Math.max(0,q.x)),Math.min(400,Math.max(0,q.y)));
+  P.lat=ll.lat;P.lon=ll.lon;paintPicker();
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='pk-r'&&P){P.radius=+e.target.value;paintPicker()}
+});
+function pickerBack(){
+  const d=$('#pkdlg').lastElementChild;
+  if(d)d.remove();else closePicker();
+}
+function confirmDelete(t){
+  dialog({title:'Borrar ruta',html:`<p>¿Borrar la ruta «${esc(t.name)}»?</p>`,buttons:[{label:'Cancelar'},{label:'Borrar',primary:true,fn:()=>{
+    S.routes=S.routes.filter(x=>x!==t);
+    $('#dlg').innerHTML='';
+    log('info','Ruta «'+t.name+'» borrada');scheduleNext();renderAll();
+  }}]});
+}
+
+/* ================= Panel del simulador ================= */
+const SCN=[
+ {id:'ida',t:'Mañana normal (Ida)',h:'Pulsa ▶. A las 06:30 aparece la notificación de «Ida» (Hackerbrücke → Unterschleißheim). Ve a Bloqueo o Panel.',
+   f:s=>{s.view='lock'}},
+ {id:'vuelta',t:'Vuelta desde la oficina',h:'A las 16:00 salta «Vuelta» porque estás dentro del radio de la oficina.',
+   f:s=>{s.sim=mkDate(2027,1,8,15,55);s.loc='office';s.view='lock'}},
+ {id:'lejos',t:'Vuelta sin estar en la oficina',h:'A las 16:00 NO sale. Se reintenta cada 10 min. Cambia «Dónde estoy» a la oficina y mira cómo salta en el siguiente reintento.',
+   f:s=>{s.sim=mkDate(2027,1,8,15,55);s.loc='city';s.view='lock'}},
+ {id:'festivo',t:'Día festivo (Reyes)',h:'Miércoles 6 de enero: no hay aviso. Mira el registro y «Próximo aviso» en Rutas. Desmarca «No avisar en festivos» para compararlo.',
+   f:s=>{s.sim=mkDate(2027,1,6,6,25);s.view='app';s.tab='routes'}},
+ {id:'austria',t:'De viaje en Austria',h:'La red móvil dice AT, así que «Solo avisar si estoy en Alemania» bloquea el aviso.',
+   f:s=>{s.loc='salzburg';s.view='lock'}},
+ {id:'cancel',t:'Cancelaciones',h:'Algunos trenes salen como CANCELADO y el título usa el primer tren que sí sale.',
+   f:s=>{s.disrupt='cancel';s.view='shade'}},
+ {id:'retrasos',t:'Retrasos grandes',h:'Cada tren muestra el retraso con (+N). Prueba también poner minutos a pie en la ruta.',
+   f:s=>{s.disrupt='delays';s.view='shade'}},
+ {id:'offline',t:'Sin conexión',h:'La notificación avisa del error y reintenta cada minuto. Desmarca «Sin conexión» para ver cómo se recupera.',
+   f:s=>{s.offline=true;s.view='shade'}},
+ {id:'permiso',t:'Sin permiso en 2.º plano',h:'Estás lejos de la oficina, pero sin permiso «todo el tiempo» la app no puede saberlo y avisa igualmente.',
+   f:s=>{s.sim=mkDate(2027,1,8,15,55);s.loc='city';s.perm='fine';s.view='lock'}},
+ {id:'traduccion',t:'Traducción por primera vez',h:'Abre la App: bajo el mapa, en la cabecera de los avisos, se ve «Traduciendo al español…» mientras baja el modelo (solo con wifi). Cambia «Traducción de los avisos» a «sin wifi» para ver el error; sube la hoja y usa «Ver original» en una tarjeta.',
+   f:s=>{s.trans='first';s.transReady=false;s.view='app';s.tab='home'}},
+ {id:'mapa',t:'Elegir lugar en el mapa y tema',h:'En Rutas, abre «Vuelta» y pulsa «Elegir en el mapa»: toca el mapa, mueve el radio (menos de 150 m avisa) o busca «Marienplatz». Abajo, en Apariencia, cambia entre Sistema, Claro y Oscuro.',
+   f:s=>{s.view='app';s.tab='routes'}}
+];
+function loadScenario(id){
+  clearInterval(timer);clearTimeout(transTimer);closePicker();
+  const keepSpeed=S.speed,keepPT=S.phoneTheme;
+  S=fresh();S.speed=keepSpeed;S.phoneTheme=keepPT;
+  const sc=SCN.find(x=>x.id===id);
+  if(sc)sc.f(S);
+  S.scenario=id;
+  scheduleNext();
+  log('info','Escenario cargado: '+(sc?sc.t:'estado inicial'));
+  $('#dlg').innerHTML='';
+  $('#hint').textContent=sc?sc.h:'';
+  renderAll();
+}
+function buildStatic(){
+  $('#scn').innerHTML=SCN.map((s,i)=>`<button type="button" data-act="scn" data-id="${s.id}">${i+1}. ${esc(s.t)}</button>`).join('');
+  $('#locs').insertAdjacentHTML('beforeend',Object.entries(LOCS).map(([k,l])=>`<label class="opt"><input type="radio" name="loc" value="${k}" data-chg="loc"> ${esc(l.name)}</label>`).join(''));
+}
+function renderSim(){
+  $('#clk').textContent=stamp(S.sim)+(holidayName(S.sim)?' · festivo: '+holidayName(S.sim):'');
+  const ci=$('#clk-input');if(document.activeElement!==ci)ci.value=inputVal(S.sim);
+  $('#play').setAttribute('aria-pressed',S.playing);$('#play').textContent=S.playing?'⏸ Pausar':'▶ Reproducir';
+  $('#speed').value=String(S.speed);$('#perm').value=S.perm;$('#disrupt').value=S.disrupt;$('#offline').checked=S.offline;$('#trans').value=S.trans;
+  document.querySelectorAll('input[name=loc]').forEach(r=>{r.checked=r.value===S.loc});
+  const a=S.alarm;
+  $('#alarmInfo').textContent=a?'Próxima alarma interna: '+stamp(a.at)+(a.retry?' (reintento de ubicación)':' (inicio de «'+a.trip.name+'»)'):'Sin alarmas programadas';
+  // Tabla de condiciones
+  const cols=S.routes.map(conditions);
+  const keys=cols.length?cols[0].map((_,i)=>i):[];
+  let h='<thead><tr><th scope="col">Condición</th>'+S.routes.map(t=>`<th scope="col">${esc(t.name)}</th>`).join('')+'</tr></thead><tbody>';
+  for(const i of keys){
+    h+=`<tr><th scope="row">${esc(cols.map(c=>c[i].k)[0])}</th>`+cols.map(c=>{
+      const x=c[i];
+      return `<td><span class="${x.ok?(x.unknown?'st-warn':'st-ok'):'st-no'}">${x.ok?(x.unknown?'⚠':'✓'):'✕'}</span> ${esc(x.d)}</td>`;
+    }).join('')+'</tr>';
+  }
+  h+='<tr><th scope="row">Cumple todo</th>'+cols.map(c=>{const ok=c.every(x=>x.ok);return `<td><b class="${ok?'st-ok':'st-no'}">${ok?'✓ Sí':'✕ No'}</b></td>`}).join('')+'</tr></tbody>';
+  $('#cond').innerHTML=h;
+  // Registro
+  const icon={ok:['✓','éxito'],no:['✕','bloqueado'],info:['ℹ','info'],warn:['⚠','aviso']};
+  $('#log').innerHTML=S.log.map(e=>`<li><time>${hhmm(e.t)}</time><span class="st-${e.k}" aria-hidden="true">${icon[e.k][0]}</span><span class="sr">${icon[e.k][1]}:</span><span>${esc(e.text)}</span></li>`).join('')
+    ||'<li>Sin eventos todavía.</li>';
+}
+function renderAll(light){
+  const ph=$('#phone');
+  if(S.phoneTheme==='system')ph.removeAttribute('data-pt');else ph.dataset.pt=S.phoneTheme;
+  renderStatus();
+  if(light)updateScreenLight();else renderScreen();
+  renderSim();
+}
+
+/* ================= Eventos ================= */
+function setPlaying(on){
+  S.playing=on;clearInterval(timer);
+  if(on)timer=setInterval(()=>step(1),S.speed);
+  renderSim();
+}
+function act(a,b){
+  const id=b.dataset.id;
+  switch(a){
+    case 'view-lock':S.view='lock';renderAll();break;
+    case 'view-shade':S.view='shade';renderAll();break;
+    case 'view-app':S.view='app';renderAll();break;
+    case 'open-app':S.view='app';S.tab='home';renderAll();break;
+    case 'toggle-exp':S.expNotif=!S.expNotif;renderScreen();break;
+    case 'svc-stop':stopService('Notificación detenida con «Parar»');renderAll();break;
+    case 'sheet-toggle':if(Date.now()-suppressClick<300)break;setSheet(S.sheet==='peek'?'full':'peek');break;
+    case 'filters':S.fOn=!S.fOn;if(S.fOn&&S.sheet==='peek')setSheet('full');else syncBar();break;
+    case 'f-mine':S.settings.alertsMine=!S.settings.alertsMine;fillAlerts(true);break;
+    case 'f-trans':S.settings.translate=!S.settings.translate;log('info','Traducción al español: '+(S.settings.translate?'activada':'desactivada'));fillAlerts(true);break;
+    case 'goto-routes':S.tab='routes';scheduleNext();renderAll();break;
+    case 'goto-home':S.tab='home';renderAll();break;
+    case 'reload-map':fillMap();toast('Mapa recargado');break;
+    case 'refresh-alerts':
+      if(S.offline){S.alertsStatus='No se pudieron cargar los avisos. Revisa la conexión.';fillAlerts(true);break}
+      S.alertsStatus='Cargando avisos...';fillAlerts(true);
+      clearTimeout(alertsTimer);alertsTimer=setTimeout(()=>{S.alertsStatus=null;fillAlerts(true)},700);break;
+    case 'alert-toggle':S.expanded.has(id)?S.expanded.delete(id):S.expanded.add(id);fillAlerts(true);break;
+    case 'alert-orig':S.showOrig.has(id)?S.showOrig.delete(id):S.showOrig.add(id);fillAlerts(true);break;
+    case 'pk-search':pickerSearch();break;
+    case 'pk-me':pickerMe();break;
+    case 'pk-cancel':closePicker();break;
+    case 'pk-ok':{
+      if(!P||P.lat==null)break;
+      const {lat,lon,radius,cb}=P;closePicker();cb({lat,lon},radius);log('info','Lugar elegido en el mapa: '+lat.toFixed(5)+', '+lon.toFixed(5)+' (radio '+radius+' m)');renderSim();break}
+    case 'route-see':{const t=S.routes.find(r=>r.id===id);if(t){startService(t,true);renderAll();toast('Notificación iniciada. Míralas en Bloqueo o Panel')}break}
+    case 'route-edit':editRoute(S.routes.find(r=>r.id===id));break;
+    case 'route-add':editRoute(null);break;
+    case 'play':setPlaying(!S.playing);break;
+    case 'step1':step(1);break;
+    case 'step10':step(10);break;
+    case 'step60':step(60);break;
+    case 'clear-log':S.log=[];renderSim();break;
+    case 'scn':loadScenario(id);break;
+    case 'back':{
+      if(P){pickerBack();break}
+      if(S.view==='app'&&S.tab==='home'&&S.sheet!=='peek'&&!$('#dlg').lastElementChild){setSheet('peek');break}
+      const d=$('#dlg').lastElementChild;
+      if(d)d.remove();
+      else if(S.view==='app'&&S.tab==='routes'){S.tab='home';renderAll()}
+      else toast(S.view==='app'?'Atrás: dentro del mapa retrocede; si no, sale de la app':'Atrás');
+      break}
+    case 'theme':toggleTheme();break;
+  }
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)act(b.dataset.act,b)});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.sec)S.sec[d.dataset.sec]=d.open},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(P){pickerBack();return}const d=$('#dlg').lastElementChild;if(d)d.remove()}});
+document.addEventListener('scroll',e=>{
+  const t=e.target;if(!(t instanceof Element)||!t.closest('.phone'))return;
+  t.classList.add('sc');clearTimeout(t._sct);t._sct=setTimeout(()=>t.classList.remove('sc'),800);
+  },true);
+/* Rueda sobre la hoja (como arrastrar con el dedo): sube la hoja antes de mover la lista; con la lista al principio, la baja */
+document.addEventListener('wheel',e=>{
+  const al=e.target.closest&&e.target.closest('#sheet');if(!al||P)return;
+  const list=$('#alerts'),up=e.deltaY>0; // deltaY>0 = dedo hacia arriba
+  const canStep=up?S.sheet!=='full':(S.sheet!=='peek'&&list.scrollTop<=0);
+  if(!canStep||Math.abs(e.deltaY)<20)return;
+  e.preventDefault();
+  if(e.timeStamp-lastWheel<wheelGap)return;
+  lastWheel=e.timeStamp;sheetStep(up?1:-1);
+},{passive:false});
+/* Arrastrar la cabecera de la hoja */
+let drag=null;
+document.addEventListener('pointerdown',e=>{
+  const h=e.target.closest&&e.target.closest('.sh-head');
+  drag=h&&!e.target.closest('button:not(.handle)')?{y:e.clientY}:null;
+});
+document.addEventListener('pointerup',e=>{
+  if(!drag)return;const dy=e.clientY-drag.y;drag=null;
+  if(Math.abs(dy)>24){suppressClick=Date.now();sheetStep(dy<0?1:-1)}
+});
+document.addEventListener('change',e=>{
+  const el=e.target,c=el.dataset.chg;if(!c)return;
+  switch(c){
+    case 'route-on':{const t=S.routes.find(r=>r.id===el.dataset.id);t.enabled=el.checked;
+      el.parentElement.lastChild.textContent=' '+(t.enabled?'Activa':'Parada');
+      log('info','«'+t.name+'» '+(t.enabled?'activada':'desactivada'));scheduleNext();renderAll(true);break}
+    case 'holidays':S.settings.holidays=el.checked;log('info','Festivos de Baviera: '+(el.checked?'no se avisa':'se avisa igualmente'));scheduleNext();renderAll(true);break;
+    case 'germany':S.settings.germany=el.checked;log('info','Solo en Alemania: '+(el.checked?'sí':'no'));scheduleNext();renderAll(true);break;
+    case 'ptheme':S.phoneTheme=el.value;log('info','Apariencia: '+el.parentElement.textContent.trim());renderAll();break;
+    case 'trans':
+      S.trans=el.value;S.transReady=el.value==='ready';S.transBusy=false;clearTimeout(transTimer);
+      log('info','Traducción: '+el.options[el.selectedIndex].text);fillAlerts(true);break;
+    case 'loc':S.loc=el.value;log('info','Ubicación: '+LOCS[S.loc].name);scheduleNext();renderAll(true);break;
+    case 'perm':S.perm=el.value;log('info','Permiso de ubicación: '+el.options[el.selectedIndex].text);renderAll(true);break;
+    case 'disrupt':S.disrupt=el.value;if(S.svc.running)refreshNotif(false);renderAll(true);break;
+    case 'offline':S.offline=el.checked;log('info',S.offline?'Sin conexión':'Conexión restablecida');if(S.svc.running)refreshNotif(false);renderAll(true);break;
+    case 'speed':S.speed=+el.value;if(S.playing)setPlaying(true);break;
+    case 'clk-input':{
+      const m=/^(\d+)-(\d+)-(\d+)T(\d+):(\d+)/.exec(el.value);if(!m)break;
+      S.sim=mkDate(+m[1],+m[2],+m[3],+m[4],+m[5]);
+      log('info','Reloj movido a '+stamp(S.sim));
+      scheduleNext();if(S.svc.running)refreshNotif(false);renderAll();break}
+  }
+});
+
+/* ================= Tema ================= */
+function setTheme(t){
+  document.documentElement.dataset.theme=t;
+  $('#theme').textContent='Tema: '+(t==='dark'?'oscuro ☾':'claro ☀');
+  try{localStorage.setItem('s1-theme',t)}catch(e){}
+}
+function toggleTheme(){setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')}
+$('#theme').addEventListener('click',toggleTheme);
+let saved='light';try{saved=localStorage.getItem('s1-theme')||'light'}catch(e){}
+setTheme(saved);
+
+/* ================= Arranque ================= */
+buildStatic();
+scheduleNext();
+log('info','Estado inicial: '+stamp(S.sim)+' · '+LOCS[S.loc].name);
+renderAll();
+
+/* ================= Autotest (solo con #selftest) ================= */
+if(location.hash==='#selftest'){
+  const res=[];const ok=(n,c)=>res.push((c?'PASS ':'FAIL ')+n);
+  const run=(id,fn)=>{loadScenario(id);fn()};
+  run('ida',()=>{step(4);ok('06:29 sin servicio',!S.svc.running);step(1);ok('06:30 sale Ida',S.svc.running&&S.svc.tripId==='ida');
+    ok('título = estación, sin minutos',/^Hackerbrücke$/.test(S.notif.title));ok('línea gris: próximo y siguiente',/^Sig en \d+ min( · luego \d+ min| · sin más trenes)$/.test(S.notif.next));
+    ok('solo trenes al norte',S.notif.trains.length>0&&S.notif.trains.every(d=>/Freising|Flughafen/.test(d.dest)));
+    ok('un tren acoplado cuenta una vez (no Freising y Flughafen por separado)',new Set(S.notif.trains.map(d=>d.planned)).size===S.notif.trains.length);
+    ok('el detalle no lleva destino',S.notif.details.split('\n').every(l=>/^\d+ min · \d\d:\d\d( \(\+\d+\))?( → (Sal en \d+ min|¡Sal ya!))?$/.test(l)&&!/Freising|Flughafen/.test(l)));
+    {const t=S.routes[0],w=t.walk;t.walk=12;const sim0=S.sim;const first=buildNotif(t).trains[0];S.sim=first.real-2*MIN;const n12=buildNotif(t);const f=n12.trains[0];ok('a 2 min del tren y 12 a pie: sigue visible («¡Sal ya!»)',!!f&&f.planned===first.planned&&Math.floor((f.real-S.sim)/MIN)===2&&/^2 min · \d\d:\d\d( \(\+\d+\))? → ¡Sal ya!$/.test(n12.details.split('\n')[0]));S.sim=first.real;const n0=buildNotif(t);ok('a 0 min sigue en la lista',n0.details.split('\n')[0].startsWith('0 min'));S.sim=sim0;t.walk=w}
+    {const t=S.routes[0],w=t.walk;t.walk=5;const n=buildNotif(t);t.walk=w;ok('con tiempo a pie: «→ Sal en N min»',/^\d+ min · \d\d:\d\d( \(\+\d+\))? → (Sal en \d+ min|¡Sal ya!)$/.test(n.details.split('\n')[0]))}
+    {const dd=departures(findStation('Hackerbrücke'),mkDate(2027,1,8,6,30)).filter(d=>d.dir==='N'),by={};dd.forEach(d=>(by[d.planned]=by[d.planned]||[]).push(d.dest));
+     ok('el simulador da Freising y Flughafen a la misma hora (como la API)',Object.values(by).some(a=>a.includes('Freising')&&a.includes('Flughafen München')))}});
+  run('vuelta',()=>{step(5);ok('vuelta sale en la oficina',S.svc.running&&S.svc.tripId==='vuelta');ok('destinos hacia München',S.notif.trains.length>0&&S.notif.trains.every(d=>/Leuchtenbergring|Ostbahnhof/.test(d.dest)))});
+  run('lejos',()=>{step(5);ok('lejos: no sale',!S.svc.running);ok('hay reintento',S.alarm&&S.alarm.retry&&hhmm(S.alarm.at)==='16:10');
+    S.loc='office';step(10);ok('en el reintento sale',S.svc.running)});
+  run('festivo',()=>{step(10);ok('festivo: no sale',!S.svc.running);ok('próximo aviso el jueves 7',dow(nextStart(S.sim).at)===3&&hhmm(nextStart(S.sim).at)==='06:30')});
+  run('austria',()=>{step(10);ok('Austria: no sale',!S.svc.running)});
+  run('cancel',()=>{S.sim=mkDate(2027,1,8,6,30);scheduleNext();startService(S.routes[0],true);ok('cancel: aparece CANCELADO',/CANCELADO/.test(S.notif.details))});
+  run('offline',()=>{step(5);ok('offline: error',S.svc.running&&S.notif.err)});
+  run('permiso',()=>{step(5);ok('sin permiso 2.º plano: avisa igual',S.svc.running)});
+  run('ida',()=>{step(5);S.sim=mkDate(2027,1,8,9,28);step(1);ok('09:29 sigue activo',S.svc.running);step(1);ok('09:30 fin de franja detiene',!S.svc.running)});
+  ok('Reyes festivo',holidayName(mkDate(2027,1,6))==='Reyes');ok('Pascua 2027',holidayName(mkDate(2027,3,26))==='Viernes Santo');
+  ok('hoy 26.12.2026 festivo',!!holidayName(mkDate(2026,12,26)));ok('laborable',holidayName(mkDate(2027,1,8))===null);
+  ok('distancia oficina-cerca ~180',Math.abs(dist(LOCS.office,LOCS.near)-178)<10);
+  // --- Interfaz ---
+  const click=sel=>{const e=typeof sel==='string'?$(sel):sel;if(e)e.click();return !!e};
+  loadScenario('ida');
+  click('#b-app');ok('home: mapa con trenes',/polygon/.test($('#mapsvg').innerHTML));
+  ok('home: avisos solo S1',/^Avisos \(\d+\)$/.test($('#al-title').textContent)&&!$('#alerts').textContent.includes('451'));
+  ok('hoja recogida y filtros ocultos al empezar',S.sheet==='peek'&&$('#sheet').dataset.st==='peek'&&!$('#fbar').classList.contains('on'));
+  ok('mapa ocupa toda la zona (hoja recogida deja ver el mapa)',$('.mapbox').getBoundingClientRect().height>=$('.hm').getBoundingClientRect().height-1&&$('#sheet').getBoundingClientRect().height>$('.hm').getBoundingClientRect().height*0.9);
+  {const hm=$('.hm').getBoundingClientRect(),sh=$('#sheet').getBoundingClientRect();ok('recogida: solo asoma la cabecera ('+Math.round(hm.bottom-sh.top)+' px)',hm.bottom-sh.top>60&&hm.bottom-sh.top<140)}
+  click('[data-act=f-mine]');
+  ok('filtro desactivado sigue sin mostrar buses (solo S-Bahn)',!$('#alerts').textContent.includes('MVV 451')&&!$('#alerts').textContent.includes('Endorfer'));
+  ok('avisos: línea en círculo con su color',(()=>{const c=$('#alerts .lc');return !!c&&c.textContent==='S1'&&getComputedStyle(c).backgroundColor==='rgb(22, 186, 231)'&&getComputedStyle(c).borderRadius!=='0px'})());
+  click('[data-act=alert-toggle]');ok('aviso se expande',$('[data-act=alert-toggle]').getAttribute('aria-expanded')==='true');
+  // Hoja inferior de avisos
+  click('[data-act=sheet-toggle]');ok('asa: de recogida directamente a completa (sin posición intermedia)',S.sheet==='full'&&$('#sheet').dataset.st==='full');
+  wheelGap=0;
+  const wheel=dy=>$('#alerts').dispatchEvent(new WheelEvent('wheel',{deltaY:dy,bubbles:true,cancelable:true}));
+  wheel(100);ok('ya completa: no cambia (la lista se desplaza)',S.sheet==='full');
+  ok('filtros ocultos por defecto aunque la hoja esté completa',!S.fOn&&!S.bar&&!$('#fbar').classList.contains('on'));
+  ok('hay botón Filtros (sin ✓ al empezar)',$('[data-act=filters]').textContent==='Filtros'&&$('[data-act=filters]').getAttribute('aria-pressed')==='false');
+  click('[data-act=filters]');ok('Filtros los muestra',S.bar&&$('#fbar').classList.contains('on')&&/Solo mis líneas/.test($('#fbar').textContent)&&/En español/.test($('#fbar').textContent)&&$('[data-act=filters]').textContent==='✓ Filtros');
+  lastTop=40;$('#alerts').dispatchEvent(new Event('scroll'));lastTop=-10;$('#alerts').dispatchEvent(new Event('scroll'));
+  ok('desplazar la lista no los esconde',S.bar&&$('#fbar').classList.contains('on'));
+  ok('filtro activo lleva ✓ y el inactivo no',/^✓ En español$/.test($('[data-act=f-trans]').textContent)&&$('[data-act=f-mine]').getAttribute('aria-pressed')==='false'&&!/✓/.test($('[data-act=f-mine]').textContent));
+  click('[data-act=f-trans]');ok('desactivar «En español» no oculta los filtros',!S.settings.translate&&S.bar&&$('#fbar').classList.contains('on')&&!!$('[data-act=f-trans]'));
+  click('[data-act=f-trans]');ok('volver a activarlo tampoco',S.settings.translate&&S.bar&&!!$('[data-act=f-mine]'));
+  click('[data-act=filters]');ok('Filtros otra vez los oculta',!S.bar&&!$('#fbar').classList.contains('on')&&$('[data-act=filters]').textContent==='Filtros');
+  click('[data-act=filters]');ok('y otra vez los muestra',S.bar&&$('#fbar').classList.contains('on'));
+  wheel(-100);ok('lista arriba del todo y tirar hacia abajo: baja a recogida, sin filtros',S.sheet==='peek'&&!S.bar&&!$('#fbar').classList.contains('on'));
+  click('[data-act=sheet-toggle]');ok('al reabrir la hoja siguen activados',S.sheet==='full'&&S.bar);
+  click('[data-act=filters]');ok('desactivados para el resto de pruebas',!S.bar);
+  click('[data-act=sheet-toggle]');S.fOn=false;click('[data-act=filters]');ok('Filtros con la hoja recogida: la abre y los muestra',S.sheet==='full'&&S.bar);click('[data-act=filters]');
+  click('[data-act=back]');ok('Atrás recoge la hoja',S.sheet==='peek'&&!S.bar);
+  $('.sh-head').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientY:300}));
+  $('.sh-head').dispatchEvent(new PointerEvent('pointerup',{bubbles:true,clientY:200}));
+  ok('arrastrar la cabecera hacia arriba la abre del todo',S.sheet==='full');
+  $('.sh-head').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientY:200}));
+  $('.sh-head').dispatchEvent(new PointerEvent('pointerup',{bubbles:true,clientY:320}));
+  ok('arrastrar hacia abajo la baja',S.sheet==='peek');
+  wheelGap=250;
+  click('[data-act=goto-routes]');ok('rutas: 2 tarjetas',document.querySelectorAll('.route').length===2);
+  ok('rutas: botón Mapa junto al título (un solo título)',!!$('.apptop [data-act=goto-home]')&&$('.apptop [data-act=goto-home]').textContent==='Mapa'&&document.querySelectorAll('.apptop h2').length===1);
+  click('[data-act=goto-home]');ok('Mapa vuelve a la pantalla principal',S.tab==='home'&&!!$('#sheet'));
+  ok('home: botón recargar mapa en la cabecera',!!$('.apptop [data-act=reload-map]')&&$('.apptop [data-act=reload-map]').getAttribute('aria-label')==='Recargar el mapa'&&document.querySelectorAll('.apptop h2').length===1);
+  click('[data-act=reload-map]');ok('recargar repinta el mapa',/polygon/.test($('#mapsvg').innerHTML));
+  click('[data-act=goto-routes]');
+  ok('rutas: próximo aviso',/Próximo aviso: viernes 06:30 · Ida/.test($('#nextAlarm').textContent));
+  click('[data-act=route-edit][data-id=vuelta]');
+  ok('editor abierto con lugar',/oficina/.test($('#e-place').textContent));
+  $('#e-station').value='';click([...document.querySelectorAll('.dbtns button')].find(b=>b.textContent==='Guardar'));
+  ok('valida estación vacía',/Falta la estación/.test($('#toast').textContent)&&!!$('#e-station'));
+  $('#e-station').value='Unterschleißheim';$('#e-walk').value='7';
+  click('#e-clear');ok('quitar ubicación',/Sin restricción/.test($('#e-place').textContent));
+  S.perm='none';click('#e-here');
+  ok('pide permiso de ubicación',/ubicación precisa/.test($('#dlg').lastElementChild.textContent));
+  click([...$('#dlg').lastElementChild.querySelectorAll('button')].find(b=>/uso/.test(b.textContent)));
+  ok('permiso fine y pide 2.º plano',S.perm==='fine'&&/segundo plano/.test($('#dlg').textContent));
+  click([...$('#dlg').lastElementChild.querySelectorAll('button')].find(b=>b.textContent==='Continuar'));
+  click([...$('#dlg').lastElementChild.querySelectorAll('button')].find(b=>/todo el tiempo/.test(b.textContent)));
+  ok('permiso all',S.perm==='all');
+  click([...document.querySelectorAll('.dbtns button')].find(b=>b.textContent==='Guardar'));
+  ok('guardar cierra y aplica a pie',!$('#e-station')&&S.routes[1].walk===7&&!S.routes[1].place);
+  click('[data-act=route-add]');
+  $('#e-station').value='Atlantis';click([...document.querySelectorAll('.dbtns button')].find(b=>b.textContent==='Guardar'));
+  ok('ruta nueva añadida',S.routes.length===3&&S.routes[2].name==='Atlantis');
+  S.routes[2].lines='S1';startService(S.routes[2],true);
+  ok('estación inexistente: mensaje correcto',/Parada no encontrada: Atlantis/.test(S.notif.details));
+  click('[data-act=route-edit][data-id="'+S.routes[2].id+'"]');
+  click([...document.querySelectorAll('.dbtns button')].find(b=>b.textContent==='Borrar'));
+  click([...document.querySelectorAll('.dbtns button')].find(b=>b.textContent==='Borrar'&&b.className==='primary'));
+  ok('borrar ruta quita la ruta',S.routes.length===2);step(1);ok('al minuto siguiente se detiene el servicio',!S.svc.running);
+  loadScenario('ida');step(5);click('#b-lock');
+  ok('bloqueo: título y línea gris',!!$('.pill b')&&!!$('.pill span span, .ptxt span'));
+  ok('pastilla: «Sig en N min» con los minutos del próximo tren',/^Sig en \d+ min$/.test($('.chip').textContent)&&S.notif.next.startsWith($('.chip').textContent));
+  ok('el título no repite los minutos de la pastilla',!/\d/.test(S.notif.title));
+  click('#b-shade');ok('panel: detalles y Parar',!!$('.nd')&&!!$('[data-act=svc-stop]'));
+  click('[data-act=svc-stop]');ok('Parar quita la notificación',!S.notif&&!$('.ncard'));
+  // --- Tema, botones y barra de desplazamiento ---
+  const chg=(sel,fn)=>{const e=$(sel);fn(e);e.dispatchEvent(new Event('change',{bubbles:true}))};
+  loadScenario('ida');click('#b-app');click('[data-act=goto-routes]');
+  ok('tema del móvil oscuro por defecto',$('#phone').dataset.pt==='dark');
+  const rbtn=$('[data-act=route-see]'),cs=getComputedStyle(rbtn);
+  ok('botón gris en oscuro',cs.backgroundColor==='rgb(60, 64, 72)');
+  ok('botón con borde visible '+cs.borderTopWidth+' '+cs.borderTopColor,parseFloat(cs.borderTopWidth)>=1&&cs.borderTopColor==='rgb(167, 173, 184)');
+  ok('barra de desplazamiento fina',getComputedStyle($('.phone .rbody')).scrollbarWidth==='thin');
+  ok('Condiciones y Apariencia plegables y cerradas por defecto',document.querySelectorAll('.phone details.sec').length===2&&[...document.querySelectorAll('.phone details.sec')].every(d=>!d.open));
+  {const lum=c=>{const m=c.match(/\d+/g).map(Number);return .2126*m[0]+.7152*m[1]+.0722*m[2]},sm=getComputedStyle($('.phone .sec>summary')),ad=getComputedStyle($('[data-act=route-add]')),bg=getComputedStyle($('.phone .rbody')).backgroundColor||getComputedStyle($('.phone .app')).backgroundColor;
+   ok('secciones discretas: m\u00e1s oscuras que el bot\u00f3n A\u00f1adir ruta ('+sm.backgroundColor+' vs '+ad.backgroundColor+')',lum(sm.backgroundColor)<lum(ad.backgroundColor));
+   ok('secciones distintas del fondo',sm.backgroundColor!==getComputedStyle($('.phone .app')).backgroundColor);
+   ok('secciones con borde visible',parseFloat(sm.borderTopWidth)>=1&&sm.borderTopColor!==sm.backgroundColor)}
+  ok('Apariencia muestra el valor actual cerrada',/Apariencia \u00b7 Oscuro/.test($('.phone details[data-sec=look] summary').textContent));
+  {const d=$('.phone details[data-sec=cond]');d.open=true;d.dispatchEvent(new Event('toggle'));ok('se recuerda que Condiciones est\u00e1 abierta tras repintar',S.sec.cond===true);renderAll(true);ok('sigue abierta al repintar',$('.phone details[data-sec=cond]').open);d.open=false;$('.phone details[data-sec=cond]').open=false;S.sec.cond=false;renderAll(true)}
+  chg('input[name=ptheme][value=light]',e=>{e.checked=true});
+  ok('tema claro',$('#phone').dataset.pt==='light'&&getComputedStyle($('[data-act=route-see]')).backgroundColor==='rgb(225, 228, 233)');
+  chg('input[name=ptheme][value=system]',e=>{e.checked=true});
+  ok('tema sistema no fuerza nada',!$('#phone').hasAttribute('data-pt'));
+  loadScenario('ida');ok('el tema elegido se conserva entre escenarios',!$('#phone').hasAttribute('data-pt'));
+  S.phoneTheme='dark';
+  // --- Traducción ---
+  loadScenario('ida');click('#b-app');
+  const al=()=>$('#al-status').textContent+' '+$('#alerts').textContent;
+  ok('avisos en español por defecto',/Retrasos entre Neufahrn/.test(al())&&!/Verspätungen/.test(al()));
+  ok('nota de traducción',/Traducido automáticamente/.test(al()));
+  click('[data-act=alert-orig]');ok('ver original muestra alemán',/Verspätungen zwischen/.test(al())&&/Ver traducción/.test(al()));
+  click('[data-act=alert-orig]');ok('ver traducción vuelve a español',/Retrasos entre Neufahrn/.test(al()));
+  click('[data-act=f-trans]');
+  ok('interruptor apagado muestra alemán',/Verspätungen zwischen/.test(al())&&!/Traducido/.test(al()));
+  click('[data-act=f-trans]');
+  chg('#trans',e=>{e.value='nowifi'});
+  ok('sin wifi: error y texto original',/No se pudo descargar el modelo/.test(al())&&/Verspätungen zwischen/.test(al()));
+  chg('#trans',e=>{e.value='first'});
+  ok('primera vez: traduciendo',/Traduciendo al español/.test(al())&&S.transBusy);
+  finishTranslate();
+  ok('tras la descarga: en español',S.transReady&&/Retrasos entre Neufahrn/.test(al())&&!S.transBusy);
+  loadScenario('traduccion');click('#b-app');
+  ok('escenario traducción: empieza descargando',S.transBusy&&/Traduciendo/.test(al()));
+  finishTranslate();
+  // --- Selector de mapa ---
+  const btn=t=>[...document.querySelectorAll('.dbtns button')].find(b=>b.textContent===t);
+  loadScenario('mapa');
+  click('[data-act=route-edit][data-id=vuelta]');click('#e-map');
+  ok('selector abierto con el punto y el radio guardados',!!P&&Math.abs(P.lat-LOCS.office.lat)<1e-6&&P.radius===300&&$('#pk-rl').textContent==='Radio: 300 m');
+  ok('pin y círculo dibujados',!!$('#pk-svg .pkpin')&&!!$('#pk-svg .pkcircle'));
+  ok('círculo proporcional (300 m)',Math.abs(+$('#pk-svg .pkcircle').getAttribute('r')-300/MPP)<0.01);
+  {const sv=$('#pk-svg'),r=sv.getBoundingClientRect();
+   sv.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2}));}
+  ok('un toque mueve el punto',Math.abs(P.lat-LOCS.office.lat)>0.01);
+  {const [x,y]=toXY(LOCS.city.lat,LOCS.city.lon),ll=toLL(x,y);ok('conversión coordenadas ida y vuelta',Math.abs(ll.lat-LOCS.city.lat)<1e-9&&Math.abs(ll.lon-LOCS.city.lon)<1e-9)}
+  $('#pk-r').value='120';$('#pk-r').dispatchEvent(new Event('input',{bubbles:true}));
+  ok('radio 120 m: aviso visible',P.radius===120&&$('#pk-w').style.display!=='none'&&$('#pk-rl').textContent==='Radio: 120 m');
+  $('#pk-r').value='400';$('#pk-r').dispatchEvent(new Event('input',{bubbles:true}));
+  ok('radio 400 m: sin aviso',$('#pk-w').style.display==='none');
+  $('#pk-q').value='Marienplatz';click('[data-act=pk-search]');
+  ok('buscar Marienplatz',dist(P,LOCS.city)<5);
+  $('#pk-q').value='Nowhereville';click('[data-act=pk-search]');
+  ok('búsqueda sin resultados',/Sin resultados/.test($('#toast').textContent));
+  S.offline=true;$('#pk-q').value='Marienplatz';click('[data-act=pk-search]');
+  ok('búsqueda sin conexión',/No se pudo buscar/.test($('#toast').textContent));S.offline=false;
+  click('#pk-ok');
+  ok('Aceptar cierra y rellena el editor',!P&&!$('#picker').classList.contains('on')&&/48\.1374/.test($('#e-place').textContent)&&$('#e-rad').value==='400');
+  click(btn('Guardar'));
+  ok('guardar conserva el lugar y el radio',dist(S.routes[1].place,LOCS.city)<5&&S.routes[1].radius===400);
+  click('[data-act=route-edit][data-id=vuelta]');click('#e-map');$('#pk-r').value='900';$('#pk-r').dispatchEvent(new Event('input',{bubbles:true}));
+  click('[data-act=pk-cancel]');
+  ok('Cancelar no cambia nada',!P&&$('#e-rad').value==='400'&&S.routes[1].radius===400);
+  click('#e-clear');click('#e-map');
+  ok('sin lugar: Aceptar desactivado',P.lat==null&&$('#pk-ok').disabled);
+  S.perm='none';click('[data-act=pk-me]');
+  ok('Mi ubicación pide permiso encima del mapa',/ubicación precisa/.test($('#pkdlg').textContent));
+  click('[data-act=back]');
+  ok('Atrás cierra primero el diálogo',!!P&&!$('#pkdlg').children.length);
+  click('[data-act=back]');ok('Atrás cierra el selector',!P);
+  const pre=document.createElement('pre');pre.id='selftest';pre.textContent=res.join('\n');document.body.appendChild(pre);
+  loadScenario('ida');
+}
+})();
+</script>
+</body>
+</html>

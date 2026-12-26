@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MySbahn · Icono de la app</title>
+<style>
+:root{
+  --bg:#f2f2f2;--panel:#fff;--text:#1a1a1a;--muted:#4d4d4d;--border:#666;--soft:#d6d6d6;
+  --accent:#0b57b8;--on-accent:#fff;--ok:#00693a;--warn:#8a5a00;
+}
+[data-theme="dark"]{
+  --bg:#111;--panel:#1c1c1c;--text:#f5f5f5;--muted:#c2c2c2;--border:#9a9a9a;--soft:#3a3a3a;
+  --accent:#7db8ff;--on-accent:#06223f;--ok:#5dd392;--warn:#f5c451;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:6px 12px;cursor:pointer;min-height:36px}
+button:hover{background:var(--soft)}
+input[type=text]{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:5px 8px;min-height:36px;width:100%}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);flex:none}
+input[type=color]{width:56px;height:38px;border:1px solid var(--border);border-radius:6px;padding:2px;background:var(--panel);cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1{font-size:22px;margin:0}h2{font-size:18px;margin:0 0 4px}h3{font-size:15px;margin:0}
+p{margin:4px 0}
+.muted{color:var(--muted);font-size:14px}
+header.top{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--border);background:var(--panel)}
+header.top h1{flex:1}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);gap:20px;padding:20px;max-width:1280px;margin:0 auto}
+@media(max-width:960px){.layout{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.side{position:sticky;top:8px;align-self:start}
+@media(max-width:960px){.side{position:static}}
+
+/* Icono: la máscara circular de 72 dp se recorta del lienzo de 108 dp (escala 1,5) */
+.ic{display:block;position:relative;overflow:hidden;width:var(--s);height:var(--s);flex:none;box-shadow:0 0 0 1px var(--border)}
+.ic svg{position:absolute;width:150%;height:150%;left:-25%;top:-25%}
+.ic.full svg{width:100%;height:100%;left:0;top:0}
+
+.opts{display:grid;gap:10px;margin-top:10px}
+.opts.designs{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.opts.colors{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.opt{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:10px 8px;border:1px solid var(--border);border-radius:14px;min-height:0}
+.opt[aria-pressed="true"]{border:3px solid var(--accent);padding:8px 6px;font-weight:700}
+.opt .nm{font-weight:700;font-size:15px}
+.opt .ds{font-size:12px;color:var(--muted);font-weight:400}
+.opt .ck{font-size:12px;min-height:18px;color:var(--ok);font-weight:700}
+.opt .ct{font-size:12px;font-weight:400}
+.bgs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.bgs .opt{flex-direction:row;padding:6px 12px;border-radius:10px;gap:8px}
+.bgs .opt[aria-pressed="true"]{padding:4px 10px}
+.sw{width:22px;height:22px;border-radius:6px;border:1px solid #fff;box-shadow:0 0 0 1px #000;flex:none}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.big{display:flex;justify-content:center;margin:10px 0}
+.shapes{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:center;margin:8px 0}
+.shapes figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px}
+.home{border-radius:16px;padding:14px 10px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;justify-items:center;margin-top:8px;border:1px solid var(--border)}
+.home.l{background:linear-gradient(135deg,#dfe7ef,#b9c6d6);color:#111}
+.home.d{background:linear-gradient(135deg,#0c1118,#26303f);color:#fff}
+.app{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px}
+.ph{width:56px;height:56px;border-radius:34%;background:#8a8f98;color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px}
+.notif{display:flex;align-items:center;gap:10px;background:#111;border:1px solid #888;color:#fff;border-radius:30px;padding:10px 18px;margin-top:8px}
+.notif .dot{background:#16bae7;color:#fff;flex:none;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font-size:14px;font-weight:700}
+.notif b{display:block;font-size:16px}.notif span{font-size:12px;color:#b8b8b8}
+.sum{display:flex;gap:8px;margin-top:8px}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-top:6px}
+.leg i{display:inline-block;width:22px;border-top:2px solid var(--text);vertical-align:middle;margin-right:4px}
+.leg i.d{border-top-style:dashed}
+label.inl{display:flex;align-items:center;gap:8px;font-size:14px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>S1 · Icono de la app</h1>
+  <button id="theme" type="button" aria-label="Cambiar entre tema claro y oscuro (Alt+D)">Tema: claro ☀</button>
+</header>
+
+<main class="layout">
+  <div>
+    <section class="card" aria-labelledby="h-d">
+      <h2 id="h-d">1. Diseño</h2>
+      <p class="muted">Tren de frente con la vía, todo de un solo color sobre fondo gris oscuro. Así se ve recortado como círculo, que es lo que enseña el móvil.</p>
+      <div class="opts designs" id="designs" role="group" aria-label="Diseños"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-c">
+      <h2 id="h-c">2. Color del tren y la vía</h2>
+      <p class="muted">Cada color se ve ya con el diseño y el fondo elegidos. La cifra es el contraste con el fondo; a partir de 3:1 el dibujo se distingue bien.</p>
+      <div class="opts colors" id="colors" role="group" aria-label="Colores"></div>
+      <div class="row" style="margin-top:12px">
+        <label for="custom" style="font-size:14px">Otro color<br><input type="color" id="custom" value="#ff8a1f"></label>
+        <button type="button" id="useCustom">Probar este color</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-b">
+      <h2 id="h-b">3. Gris del fondo</h2>
+      <div class="bgs" id="bgs" role="group" aria-label="Fondos"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-s">
+      <h2 id="h-s">Mi elección</h2>
+      <p class="muted">Cópiala y pégamela en el chat para que genere el icono.</p>
+      <div class="sum"><input type="text" id="summary" readonly aria-label="Resumen de la elección"><button type="button" id="copy">Copiar</button></div>
+      <p class="muted" id="copied" role="status"></p>
+    </section>
+  </div>
+
+  <aside class="side" aria-label="Vista previa">
+    <section class="card">
+      <h2>Vista previa</h2>
+      <div class="big" id="big"></div>
+      <label class="inl"><input type="checkbox" id="full"> Ver el lienzo completo y la zona segura</label>
+      <div class="leg" id="leg" hidden><span><i></i>Máscara visible (72 dp)</span><span><i class="d"></i>Zona segura (66 dp)</span></div>
+      <h3 style="margin-top:14px">Formas según el móvil</h3>
+      <div class="shapes" id="shapes"></div>
+      <h3>Tamaños</h3>
+      <div class="shapes" id="sizes"></div>
+      <h3>En la pantalla de inicio</h3>
+      <div class="home l" id="homeL" aria-label="Pantalla de inicio con fondo claro"></div>
+      <div class="home d" id="homeD" aria-label="Pantalla de inicio con fondo oscuro"></div>
+      <h3 style="margin-top:14px">Notificación y Now Bar (no cambian)</h3>
+      <div class="notif" aria-label="Ejemplo de notificación con la insignia azul S1">
+        <span class="dot" aria-hidden="true">S1</span>
+        <div><b>7 min Hackerbrücke</b><span>Sig en 27 min</span></div>
+      </div>
+      <p class="muted">La notificación y la Now Bar conservan la insignia azul «S1» de la maqueta (y su icono de tren blanco pequeño). El icono nuevo solo es el del lanzador.</p>
+    </section>
+  </aside>
+</main>
+
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const f=n=>+Number(n).toFixed(2);
+
+/* ---------- Contraste ---------- */
+const lum=h=>{const n=parseInt(h.slice(1),16);
+  const a=[n>>16,(n>>8)&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});
+  return .2126*a[0]+.7152*a[1]+.0722*a[2]};
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+
+/* ---------- Vía en perspectiva (dos carriles y travesaños) ---------- */
+function rails(c,o){
+  const {y0,y1,w0,w1,n=3,rw=3.4,sw=2.4,ext=2.5}=o;
+  const hw=t=>(w0+(w1-w0)*t)/2,yy=t=>y0+(y1-y0)*t;
+  let s=`<g stroke="${c}" stroke-linecap="round" fill="none">`
+    +`<line x1="${f(54-hw(0))}" y1="${y0}" x2="${f(54-hw(1))}" y2="${y1}" stroke-width="${rw}"/>`
+    +`<line x1="${f(54+hw(0))}" y1="${y0}" x2="${f(54+hw(1))}" y2="${y1}" stroke-width="${rw}"/>`;
+  for(let i=1;i<=n;i++){
+    const t=Math.pow(i/(n+.5),1.5),w=hw(t)+ext;
+    s+=`<line x1="${f(54-w)}" y1="${f(yy(t))}" x2="${f(54+w)}" y2="${f(yy(t))}" stroke-width="${f(sw*(.7+.6*t))}"/>`;
+  }
+  return s+'</g>';
+}
+
+/* ---------- Diseños (lienzo 108x108; todo debe caber en la zona segura de 66) ---------- */
+const classic=(c,b)=>
+  `<g transform="translate(0 3)">`
+  +`<rect x="36" y="24" width="36" height="40" rx="9" fill="${c}"/>`
+  +`<rect x="40" y="29" width="12" height="14" rx="3" fill="${b}"/><rect x="56" y="29" width="12" height="14" rx="3" fill="${b}"/>`
+  +`<circle cx="43.5" cy="55" r="3.2" fill="${b}"/><circle cx="64.5" cy="55" r="3.2" fill="${b}"/>`
+  +`<rect x="48" y="53.5" width="12" height="3" rx="1.5" fill="${b}"/>`
+  +rails(c,{y0:68,y1:77,w0:14,w1:24,n:2})
+  +`</g>`;
+const DESIGNS=[
+ {id:'A',name:'Clásico',desc:'Dos ventanas, faros y vía corta en perspectiva.',draw:classic},
+ {id:'B',name:'Panorámico',desc:'Cabina ancha de una pieza con luna panorámica.',draw:(c,b)=>
+  `<path d="M34 63 V40 Q34 24 54 24 Q74 24 74 40 V63 Q74 65 72 65 H36 Q34 65 34 63Z" fill="${c}"/>`
+  +`<path d="M39.5 31 H68.5 Q70 31 70 32.5 V43.5 Q70 45.5 68 45.5 H40 Q38 45.5 38 43.5 V32.5 Q38 31 39.5 31Z" fill="${b}"/>`
+  +`<rect x="52.8" y="30" width="2.4" height="16" fill="${c}"/>`
+  +`<circle cx="42.5" cy="55.5" r="3.5" fill="${b}"/><circle cx="65.5" cy="55.5" r="3.5" fill="${b}"/>`
+  +`<rect x="47" y="52" width="14" height="3.5" rx="1.75" fill="${b}"/>`
+  +rails(c,{y0:69,y1:86,w0:16,w1:32,n:3})},
+ {id:'C',name:'Contorno',desc:'Tren dibujado con línea; ventanas y faros macizos.',draw:(c,b)=>
+  `<rect x="38" y="25" width="32" height="39" rx="10" fill="none" stroke="${c}" stroke-width="4"/>`
+  +`<rect x="43" y="31" width="9.5" height="12" rx="2.5" fill="${c}"/><rect x="55.5" y="31" width="9.5" height="12" rx="2.5" fill="${c}"/>`
+  +`<circle cx="45" cy="55" r="2.8" fill="${c}"/><circle cx="63" cy="55" r="2.8" fill="${c}"/>`
+  +rails(c,{y0:68,y1:86,w0:14,w1:32,n:3})},
+ {id:'D',name:'Mínimo',desc:'Forma redondeada, una sola luna y vía recta.',draw:(c,b)=>
+  `<rect x="35" y="27" width="38" height="36" rx="14" fill="${c}"/>`
+  +`<rect x="40" y="33" width="28" height="12" rx="5" fill="${b}"/>`
+  +`<circle cx="44" cy="54" r="2.6" fill="${b}"/><circle cx="64" cy="54" r="2.6" fill="${b}"/>`
+  +rails(c,{y0:68,y1:86,w0:20,w1:20,n:3,ext:3})},
+ {id:'E',name:'S-Bahn',desc:'Frontal estrechado arriba con letrero «S1».',draw:(c,b)=>
+  `<path d="M42 24 H66 Q70 24 71 28 L75 60 Q75.5 65 70 65 H38 Q32.5 65 33 60 L37 28 Q38 24 42 24Z" fill="${c}"/>`
+  +`<rect x="45.5" y="27.5" width="17" height="7.5" rx="2" fill="${b}"/>`
+  +`<text x="54" y="33.5" text-anchor="middle" font-family="system-ui,Arial,sans-serif" font-size="6.5" font-weight="800" fill="${c}">S1</text>`
+  +`<path d="M41 38 H67 Q68 38 68.3 39.5 L69.5 49 Q69.6 50.5 68 50.5 H40 Q38.4 50.5 38.5 49 L39.7 39.5 Q40 38 41 38Z" fill="${b}"/>`
+  +`<circle cx="41.5" cy="57.5" r="2.8" fill="${b}"/><circle cx="66.5" cy="57.5" r="2.8" fill="${b}"/>`
+  +rails(c,{y0:68,y1:86,w0:18,w1:34,n:3})},
+ {id:'F',name:'Insignia',desc:'El tren clásico dentro de un anillo, como una chapa.',draw:(c,b)=>
+  `<circle cx="54" cy="54" r="31" fill="none" stroke="${c}" stroke-width="3"/>`
+  +`<g transform="translate(54 53) scale(.72) translate(-54 -55)">${classic(c,b)}</g>`}
+];
+const COLORS=[
+ ['Verde','#3ddc84'],['Verde lima','#a3e635'],['Esmeralda','#10b981'],['Turquesa','#2dd4bf'],
+ ['Naranja','#ff8a1f'],['Ámbar','#ffb020'],['Coral','#ff6a3d'],['Amarillo','#ffd43b'],
+ ['Azul S1','#16bae7'],['Blanco hueso','#f0f0f0']
+];
+const BGS=[['Grafito','#262b31'],['Gris oscuro','#30343a'],['Gris medio','#3b4047'],['Casi negro','#17191c']];
+
+/* ---------- Estado ---------- */
+let S={d:'A',c:'#16bae7',bg:'#17191c',custom:null,full:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem('s1-icon')||'{}'))}catch(e){}
+const design=()=>DESIGNS.find(d=>d.id===S.d)||DESIGNS[0];
+const save=()=>{try{localStorage.setItem('s1-icon',JSON.stringify(S))}catch(e){}};
+
+/* ---------- Dibujo ---------- */
+function svg(d,c,bg,safe){
+  return `<svg viewBox="0 0 108 108" aria-hidden="true" focusable="false"><rect width="108" height="108" fill="${bg}"/><g data-fg="1">${d.draw(c,bg)}</g>`
+    +(safe?`<circle cx="54" cy="54" r="36" fill="none" stroke="#fff" stroke-width=".8"/><circle cx="54" cy="54" r="33" fill="none" stroke="#fff" stroke-width=".8" stroke-dasharray="2 2"/>`:'')+'</svg>';
+}
+const SHAPE={circle:'50%',squircle:'34%',round:'22%',square:'8%'};
+function ic(d,c,bg,size,shape,full,safe){
+  return `<span class="ic${full?' full':''}" style="--s:${size}px;border-radius:${full?'10px':SHAPE[shape||'circle']}">${svg(d,c,bg,safe)}</span>`;
+}
+const colorName=c=>{const x=COLORS.find(k=>k[1]===c);return x?x[0]:'Personalizado'};
+const bgName=c=>{const x=BGS.find(k=>k[1]===c);return x?x[0]:'Personalizado'};
+
+function render(){
+  const d=design(),{c,bg}=S;
+  $('#designs').innerHTML=DESIGNS.map(x=>`<button type="button" class="opt" data-k="d-${x.id}" data-d="${x.id}" aria-pressed="${x.id===S.d}">`
+    +ic(x,c,bg,96,'circle')+`<span class="nm">${x.id} · ${x.name}</span><span class="ds">${x.desc}</span><span class="ck">${x.id===S.d?'✓ Elegido':''}</span></button>`).join('');
+  const cols=COLORS.slice();if(S.custom&&!cols.some(k=>k[1]===S.custom))cols.push(['Personalizado',S.custom]);
+  $('#colors').innerHTML=cols.map(([n,h])=>{
+    const r=ratio(h,bg);
+    return `<button type="button" class="opt" data-k="c-${h}" data-c="${h}" aria-pressed="${h===c}">`+ic(d,h,bg,72,'circle')
+      +`<span class="nm">${n}</span><span class="ct">${h} · ${r.toFixed(1)}:1 ${r>=3?'✓':'⚠ bajo'}</span><span class="ck">${h===c?'✓ Elegido':''}</span></button>`;
+  }).join('');
+  $('#bgs').innerHTML=BGS.map(([n,h])=>`<button type="button" class="opt" data-k="b-${h}" data-b="${h}" aria-pressed="${h===bg}"><span class="sw" style="background:${h}"></span>${n} <span class="ct">${h}</span>${h===bg?' ✓':''}</button>`).join('');
+  $('#big').innerHTML=ic(d,c,bg,S.full?240:192,'circle',S.full,S.full);
+  $('#leg').hidden=!S.full;$('#full').checked=S.full;
+  $('#shapes').innerHTML=[['circle','Círculo'],['squircle','Cuadrado redondeado (Samsung)'],['round','Esquinas redondeadas'],['square','Casi cuadrado']]
+    .map(([k,n])=>`<figure>${ic(d,c,bg,76,k)}<figcaption>${n.split(' (')[0]}</figcaption></figure>`).join('');
+  $('#sizes').innerHTML=[96,64,48,36,24].map(s=>`<figure>${ic(d,c,bg,s,'circle')}<figcaption>${s} px</figcaption></figure>`).join('');
+  const ph=['M','C','F'].map((l,i)=>`<span class="app"><span class="ph" aria-hidden="true">${l}</span>${['Mapas','Cámara','Fotos'][i]}</span>`);
+  const home=ph.slice(0,2).join('')+`<span class="app">${ic(d,c,bg,56,'squircle')}S1</span>`+ph[2];
+  $('#homeL').innerHTML=home;$('#homeD').innerHTML=home;
+  $('#summary').value=`Diseño ${d.id} (${d.name}), color ${colorName(c)} ${c}, fondo ${bgName(bg)} ${bg}`;
+}
+function rerender(){
+  const a=document.activeElement,k=a&&a.dataset?a.dataset.k:null;
+  render();save();
+  if(k){const e=document.querySelector(`[data-k="${k}"]`);if(e)e.focus()}
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.d){S.d=b.dataset.d;rerender()}
+  else if(b.dataset.c){S.c=b.dataset.c;rerender()}
+  else if(b.dataset.b){S.bg=b.dataset.b;rerender()}
+  else if(b.id==='useCustom'){S.custom=$('#custom').value;S.c=S.custom;rerender()}
+  else if(b.id==='copy'){
+    const t=$('#summary');t.select();
+    const done=()=>{$('#copied').textContent='Copiado ✓'};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(done,()=>{document.execCommand('copy');done()});
+    else{document.execCommand('copy');done()}
+  }
+});
+$('#full').addEventListener('change',e=>{S.full=e.target.checked;rerender()});
+$('#custom').value=/^#[0-9a-f]{6}$/i.test(S.c)?S.c:'#ff8a1f';
+
+/* ---------- Tema de la página ---------- */
+function setTheme(t){
+  document.documentElement.dataset.theme=t;
+  $('#theme').textContent='Tema: '+(t==='dark'?'oscuro ☾':'claro ☀');
+  try{localStorage.setItem('s1-theme',t)}catch(e){}
+}
+const toggleTheme=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+$('#theme').addEventListener('click',toggleTheme);
+document.addEventListener('keydown',e=>{if(e.altKey&&e.key.toLowerCase()==='d'){e.preventDefault();toggleTheme()}});
+let saved='light';try{saved=localStorage.getItem('s1-theme')||'light'}catch(e){}
+setTheme(saved);
+
+render();
+
+/* ---------- Autotest (solo con #selftest) ---------- */
+if(location.hash==='#selftest'){
+  const res=[],ok=(n,c)=>res.push((c?'PASS ':'FAIL ')+n);
+  ok('contraste blanco/negro = 21',Math.abs(ratio('#ffffff','#000000')-21)<.01);
+  ok('hay 6 diseños',DESIGNS.length===6&&document.querySelectorAll('#designs .opt').length===6);
+  for(const d of DESIGNS){
+    const tmp=document.createElement('div');tmp.style.cssText='position:absolute;left:0;top:0;width:108px;height:108px';
+    tmp.innerHTML=svg(d,'#3ddc84','#262b31');document.body.appendChild(tmp);
+    const bb=tmp.querySelector('[data-fg]').getBBox();
+    const cx=bb.x+bb.width/2,cy=bb.y+bb.height/2;
+    ok(`${d.id}: cabe en el lienzo (${bb.x.toFixed(0)},${bb.y.toFixed(0)} ${bb.width.toFixed(0)}x${bb.height.toFixed(0)})`,bb.x>=20&&bb.y>=20&&bb.x+bb.width<=88&&bb.y+bb.height<=90);
+    ok(`${d.id}: centrado`,Math.abs(cx-54)<3&&Math.abs(cy-55)<6);
+    tmp.remove();
+  }
+  const one=sel=>document.querySelectorAll(sel+'[aria-pressed="true"]').length===1;
+  ok('un solo diseño elegido',one('#designs .opt'));ok('un solo color elegido',one('#colors .opt'));ok('un solo fondo elegido',one('#bgs .opt'));
+  document.querySelector('[data-d=B]').click();ok('elegir diseño B',S.d==='B'&&/Panorámico/.test($('#summary').value));
+  document.querySelector('[data-c="#ff8a1f"]').click();ok('elegir naranja',S.c==='#ff8a1f'&&/Naranja/.test($('#summary').value));
+  document.querySelector('[data-b="#30343a"]').click();ok('elegir fondo',S.bg==='#30343a');
+  ok('todos los colores con contraste >= 3 en grafito',COLORS.every(k=>ratio(k[1],'#262b31')>=3));
+  $('#custom').value='#123456';$('#useCustom').click();ok('color personalizado',S.c==='#123456'&&!!document.querySelector('[data-c="#123456"]'));
+  $('#full').click();ok('lienzo completo muestra leyenda',!$('#leg').hidden&&!!document.querySelector('.ic.full circle[stroke-dasharray]'));
+  ok('vista previa: 4 formas y 5 tamaños',document.querySelectorAll('#shapes .ic').length===4&&document.querySelectorAll('#sizes .ic').length===5);
+  ok('pantalla de inicio con 4 iconos',document.querySelectorAll('#homeL .app').length===4);
+  const pre=document.createElement('pre');pre.id='selftest';pre.textContent=res.join('\n');document.body.appendChild(pre);
+  S={d:'A',c:'#3ddc84',bg:'#262b31',custom:null,full:false};try{localStorage.removeItem('s1-icon')}catch(e){}render();
+}
+})();
+</script>
+</body>
+</html>

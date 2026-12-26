@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elegir lugar</title>
+<link rel="stylesheet" href="leaflet.css">
+<style>
+html,body,#map{height:100%;margin:0}
+.pin{width:22px;height:22px;box-sizing:border-box;border-radius:50%;background:#0b57b8;border:3px solid #fff;box-shadow:0 0 0 2px #000}
+.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9)}
+.leaflet-control-attribution{font-size:10px}
+</style></head>
+<body>
+<div id="map"></div>
+<script src="leaflet.js"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var has = q.has('lat') && q.has('lon');
+  var lat = has ? +q.get('lat') : 48.1374, lon = has ? +q.get('lon') : 11.5755;
+  var r = +q.get('r') || 300;
+  if (q.get('dark') === '1') document.body.className = 'dark';
+
+  var map = L.map('map').setView([lat, lon], has ? 15 : 11);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(map);
+
+  var marker = null, circle = null;
+  function put(la, lo, notify) {
+    if (!marker) {
+      marker = L.marker([la, lo], {
+        draggable: true, keyboard: false, alt: 'Lugar elegido',
+        icon: L.divIcon({ className: '', html: '<div class="pin"></div>', iconSize: [22, 22], iconAnchor: [11, 11] })
+      }).addTo(map);
+      circle = L.circle([la, lo], { radius: r, color: '#0b57b8', weight: 3, fillColor: '#0b57b8', fillOpacity: 0.18 }).addTo(map);
+      marker.on('drag', function (e) { circle.setLatLng(e.latlng); });
+      marker.on('dragend', function (e) { var p = e.target.getLatLng(); Android.picked(p.lat, p.lng); });
+    } else {
+      marker.setLatLng([la, lo]);
+      circle.setLatLng([la, lo]);
+    }
+    if (notify) Android.picked(la, lo);
+  }
+
+  window.setRadius = function (m, fit) {
+    r = m;
+    if (circle) {
+      circle.setRadius(m);
+      if (fit) map.fitBounds(circle.getBounds(), { maxZoom: 17, padding: [24, 24] });
+    }
+  };
+  window.goTo = function (la, lo, z) { map.setView([la, lo], z || 16); put(la, lo, true); };
+  map.on('click', function (e) { put(e.latlng.lat, e.latlng.lng, true); });
+  if (has) put(lat, lon, false);
+})();
+</script>
+</body></html>

@@ -1,0 +1,23 @@
+# Gradle / Android
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# APK compilados (se publican como artefacto del CI o en Releases)
+*.apk
+*.aab
+
+# Claves de firma (nunca al repositorio)
+*.jks
+*.keystore
+keystore.properties
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+*.log

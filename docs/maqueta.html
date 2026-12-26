@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MySbahn maqueta</title>
+<meta name="claude:search" content="Maqueta de una app de salidas de tren con su notificación. Muestra la pantalla de la app, la pantalla de bloqueo con píldora tipo Now Bar y el panel de notificaciones, con datos de ejemplo.">
+<style>
+body{margin:0;padding:16px;background:#eef0f3;color:#17191c;font:15px system-ui,sans-serif;text-align:center}
+@media(prefers-color-scheme:dark){body{background:#101114;color:#eee}}
+button{font:inherit;border:0;border-radius:20px;padding:8px 14px;cursor:pointer}
+nav button{background:#8884;color:inherit;margin:2px}nav button.on{background:#0b7ea3;color:#fff}
+.ph{width:min(320px,100%);height:640px;margin:12px auto;border-radius:42px;border:6px solid #222;box-sizing:border-box;position:relative;overflow:hidden;color:#fff;background:linear-gradient(160deg,#243b6b,#0b0f1c);text-align:left}
+.v{display:none;height:100%}.v.on{display:block}
+.clock{text-align:center;font-size:68px;font-weight:200;padding-top:60px}.date{text-align:center;opacity:.8}
+.pill{position:absolute;bottom:80px;left:50%;transform:translateX(-50%);background:#111d;border-radius:30px;padding:10px 18px;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.dot{background:#16bae7;flex:none;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:12px;font-weight:700}
+.card{margin:12px;background:#fff;color:#111;border-radius:24px;padding:16px;line-height:1.7}
+.card b{display:block}.card button{background:#eee;margin-top:8px}
+.app{background:#121212;overflow:auto;padding:24px;box-sizing:border-box}input{width:100%;box-sizing:border-box;background:#222;color:#fff;border:1px solid #888;font:inherit;padding:6px}.app button{width:100%;background:#3a3f47;color:#fff;margin-top:12px;border:1px solid #aaa}
+.route{border:1px solid #888;border-radius:16px;padding:12px 14px;margin-top:12px}.route h3{margin:0;display:flex;justify-content:space-between}.route p{margin:6px 0;font-size:13px}.route .row{display:flex;gap:8px}.route .row button{margin-top:4px}
+label{display:block;font-size:13px;margin-top:8px}.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px}.chk input{width:auto}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+small{opacity:.8}
+.home{padding:0;display:none;flex-direction:column}.home.on{display:flex}
+.top{display:flex;align-items:center;gap:6px;padding:30px 12px 6px}.top h3{flex:1;margin:0;font-size:17px}.top button{width:auto;margin:0;padding:6px 10px;font-size:12px}
+.map{flex:3;position:relative;background:#1d2733;border-block:1px solid #888;overflow:hidden;min-height:0}.map svg{width:100%;height:100%}.map i{position:absolute;left:8px;top:6px;font-size:11px;font-style:normal;background:#000a;padding:2px 6px;border-radius:8px}
+.alerts{flex:2;overflow:auto;padding:6px 12px 12px;min-height:0}.alerts h4{margin:0;display:flex;justify-content:space-between;align-items:center}.alerts h4 button{width:auto;margin:0;padding:4px 10px;font-size:12px}
+.al{border:1px solid #888;border-radius:12px;padding:8px 10px;margin-top:8px;font-size:12px;line-height:1.4}.al b{display:block;font-size:13px}.al .k{font-size:10px;font-weight:700;letter-spacing:.03em}.al a{color:#8fd3ff;text-decoration:underline}
+.ph .app h4{margin:14px 0 0;font-size:15px}
+</style></head><body>
+<p><small>Maqueta con horarios inventados. El aspecto final lo decide One UI.</small></p>
+<nav id="views"><button class="on" data-v="lock">Bloqueo</button><button data-v="shade">Notificación</button><button data-v="home">Inicio</button><button data-v="app">Rutas</button><button data-v="edit">Editor</button></nav>
+<nav id="dirs"><button class="on" data-d="0">Mañana</button><button data-d="1">Tarde</button><button data-d="2">Cancelado</button></nav>
+<div class="ph">
+ <section class="v on" id="lock"><div class="clock" id="clk"></div><div class="date">lunes, 11 de enero</div>
+  <div class="pill"><span class="dot">S1</span><div><b id="chip" style="display:block;font-size:15px;color:#fff"></b><span id="next" style="display:block;font-size:12px;color:#b2b2b2"></span></div></div></section>
+ <section class="v" id="shade"><div style="padding:40px 16px 0" id="clk2"></div><div class="card"><span class="dot" style="float:right;color:#fff">S1</span><small>S1 · ahora</small><b id="title"></b><div id="next2" style="color:#555"></div><div id="lines" style="margin-top:6px;padding-top:6px;border-top:1px solid #ccc"></div><button>Parar</button></div></section>
+ <section class="v app home" id="home">
+  <div class="top"><h3>S-Bahn München</h3><button id="big">Mapa grande</button><button data-go="app">Rutas</button></div>
+  <div class="map" role="img" aria-label="Live Map de la S-Bahn (ejemplo)"><i>Live Map (ejemplo)</i>
+   <svg viewBox="0 0 300 160" preserveAspectRatio="xMidYMid slice"><path d="M10 130 L90 100 L150 90 L210 50 L290 25" stroke="#16bae7" stroke-width="5" fill="none"/><path d="M20 40 L90 100 L150 140 L280 150" stroke="#76b82a" stroke-width="4" stroke-dasharray="8 5" fill="none"/><circle cx="90" cy="100" r="6" fill="#fff"/><circle cx="210" cy="50" r="6" fill="#fff"/><rect x="146" y="85" width="10" height="10" fill="#fff"/></svg></div>
+  <div class="alerts" id="alerts"></div>
+ </section>
+ <section class="v app" id="app"><h2>Mis trenes</h2><small>Próximo aviso: lunes 06:30 · Ida</small><div id="routes"></div><button>+ Añadir ruta</button>
+  <h3>Condiciones</h3>
+  <label class="chk"><input type="checkbox" checked> No avisar en festivos de Baviera</label>
+  <label class="chk"><input type="checkbox" checked> Solo avisar si estoy en Alemania</label></section>
+ <section class="v app" id="edit"><h3 style="margin-top:0">Editar ruta</h3>
+  <label>Nombre<input value="Vuelta"></label><label>Estación de salida<input value="Unterschleißheim"></label><label>Líneas (vacío = todas)<input value="S1"></label><label>Destinos<input value="!Freising, !Flughafen, !Neufahrn"></label>
+  <div class="row" style="display:flex;gap:6px"><button>Desde 16:00</button><button>Hasta 19:00</button></div>
+  <h4>Ubicación (opcional)</h4><small>Solo avisar cerca de 48.12345, 11.56789</small>
+  <div style="display:flex;gap:6px"><button>Usar mi ubicación actual</button><button>Quitar</button></div>
+  <label>Radio en metros (mínimo 50)<input value="300" inputmode="numeric"></label>
+  <div style="display:flex;gap:6px"><button>Cancelar</button><button>Guardar</button></div></section>
+</div>
+<script>
+const data=[
+ {t:"07:42",dest:"Hackerbrücke",title:"7 min Hackerbrücke",next:"Sig en 17 min",l:["7 min · 07:47 (+2) → Freising","17 min · 07:59 → Flughafen","27 min · 08:09 → Freising"]},
+ {t:"17:12",dest:"Unterschleißheim",title:"4 min Unterschleißheim",next:"Sig en 24 min",l:["4 min · 17:16 → Leuchtenbergring","24 min · 17:36 → Ostbahnhof","44 min · 17:56 → Leuchtenbergring"]},
+ {t:"07:42",dest:"Hackerbrücke",title:"17 min Hackerbrücke",next:"Sig en 27 min",l:["❌ 07:47 CANCELADO → Freising","17 min · 07:59 → Flughafen","27 min · 08:09 → Freising"]}];
+const $=i=>document.getElementById(i);
+function set(i){const d=data[i];$("clk").textContent=$("clk2").textContent=d.t;$("chip").textContent=d.title;$("next").textContent=d.next;$("title").textContent=d.title;$("next2").textContent=d.next;$("lines").innerHTML=d.l.map(x=>"<div>"+x+"</div>").join("")}
+function mark(nav,b){nav.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))}
+function view(v){document.querySelectorAll(".v").forEach(s=>s.classList.toggle("on",s.id===v));mark($("views"),document.querySelector('[data-v="'+v+'"]'))}
+$("views").onclick=e=>e.target.dataset.v&&view(e.target.dataset.v);
+$("dirs").onclick=e=>{if(e.target.dataset.d){set(+e.target.dataset.d);mark($("dirs"),e.target)}};
+const A=[["⚠ INTERRUPCIÓN · EN CURSO · S1","Retrasos entre Neufahrn y Unterschleißheim","lun 11.01. 06:10 – lun 11.01. 09:00","Por una avería de señales hay retrasos de hasta 15 minutos y algunos trenes se cancelan.",""],["ℹ OBRAS / CAMBIOS · S1","Zugausfälle zwischen München Ost und München Leuchtenbergring (09.01.2027)","sáb 09.01. 07:00 – sáb 09.01. 20:15","Por obras de la 2.ª Stammstrecke el sábado 9 de enero, de 07:00 a 20:15, no circula la S1 entre München Ost y Leuchtenbergring. Usa otras líneas S-Bahn.","zur Meldung und Anhänge"]];
+function alerts(){$("alerts").innerHTML='<h4>Avisos ('+A.length+') <button>Actualizar</button></h4><label class="chk"><input type="checkbox" checked> Solo mis líneas</label><small>Actualizado 06:42</small>'+A.map(a=>'<div class="al"><span class="k">'+a[0]+'</span><b>'+a[1]+'</b>'+a[2]+'<br>'+a[3]+(a[4]?'<br><a href="#">'+a[4]+'</a>':'')+'</div>').join("")}
+alerts();
+$("big").onclick=e=>{const h=$("alerts").style.display!=="none";$("alerts").style.display=h?"none":"";e.target.textContent=h?"Ver avisos":"Mapa grande"};
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>view(b.dataset.go));
+const R=[["Ida","Hackerbrücke · S1","06:30–09:30 · L–V",0],["Vuelta","Unterschleißheim · S1","16:00–19:00 · L–V<br>Solo si estoy a ≤ 300 m del lugar guardado",1]];
+$("routes").innerHTML=R.map(r=>'<div class="route"><h3>'+r[0]+'<label class="chk" style="margin:0"><input type="checkbox" checked aria-label="Activar '+r[0]+'">Activa</label></h3><p>'+r[1]+'<br>'+r[2]+'</p><div class="row"><button data-see="'+r[3]+'">Ver ahora</button><button data-go="edit">Editar</button></div></div>').join("");
+$("routes").onclick=e=>{if(e.target.dataset.go)view(e.target.dataset.go);if(e.target.dataset.see){set(+e.target.dataset.see);mark($("dirs"),document.querySelector('[data-d="'+e.target.dataset.see+'"]'));view("lock")}};
+set(0);
+</script></body></html>
